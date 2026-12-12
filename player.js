@@ -89,11 +89,51 @@
   home.append(head,resume,search,filters,grid,pages,install)
   const standards=sources.querySelector('aside')
   references.append(guide,standards)
+  function sheetLink([key,level,type,file,page,code,title]){
+    const a=link(title+' · FF '+level+' · '+type+' · PDF p. '+page,'','sheetLink')
+    a.href='https://www.sffmatx.org/s/'+file+'.pdf#page='+page
+    a.target='_blank';a.rel='noopener'
+    a.title=code
+    return a
+  }
+  const directory=node('section','sheetDirectory')
+  const lookup=node('input'),kind=node('select'),rank=node('select'),matches=node('div')
+  lookup.type='search';lookup.placeholder='Find a skill or course'
+  lookup.setAttribute('aria-label',lookup.placeholder)
+  for(const [control,label,values] of [[kind,'Sheet type',['Instruction','Testing']],[rank,'Firefighter level',['I','II']]]){
+    control.setAttribute('aria-label',label)
+    control.add(new Option('All · '+label,''))
+    for(const v of values)control.add(new Option(v,v))
+  }
+  const more=btn('Show more',()=>listSheets(limit+6),'quiet')
+  let limit=6
+  function listSheets(n=6){
+    limit=n
+    const rows=skillSources.filter(([key,l,t,f,p,c,name])=>(!rank.value||rank.value===l)&&(!kind.value||kind.value===t)&&[c,name,deck.get(key).title].join(' ').toLowerCase().includes(lookup.value.trim().toLowerCase()))
+    matches.replaceChildren(node('p','smallNote',rows.length+' matching sheets'),...rows.slice(0,n).map(sheetLink))
+    more.hidden=n>=rows.length
+  }
+  for(const control of [lookup,kind,rank])control.oninput=()=>listSheets()
+  directory.append(node('h2','','Practical skill sheets'),node('p','','Use Instruction to prepare for a supervised drill and Testing to review published examination criteria. PDF page numbers count from the start of each file. These links do not assign skills or record credit.'),lookup,kind,rank,matches,more)
+  references.prepend(directory)
+  listSheets()
+  window.practiceCourses=()=>courses
+  window.practiceIdentity=()=>member
   guide.open=true
   area.append(home,player,references)
   $('library').hidden=true;sources.hidden=true
   practice.querySelector('summary').style.display='none'
   practice.querySelector('summary').after(node('h2','','Optional SFFMA Exam Preparation'))
+  const simulator=$('simulation'),quick=node('div'),modes=node('div','courseFilters')
+  while(simulator.nextSibling)quick.append(simulator.nextSibling)
+  practice.append(quick)
+  simulator.before(modes)
+  function selectMode(short){
+    quick.hidden=!short;simulator.hidden=short
+    for(const [i,button] of [...modes.children].entries())button.setAttribute('aria-pressed',String(i===Number(short)))
+  }
+  modes.append(btn('Full practice exam',()=>selectMode(false)),btn('Quick subject review',()=>selectMode(true)))
+  selectMode(false)
   function move(el,box){
     const marker=document.createComment('course activity')
     el.before(marker);box.append(el)
@@ -271,6 +311,31 @@
       if(tasks)box.append(tasks.cloneNode(true))
       else box.append(node('p','',c.unit?.skill||c.source.querySelector(':scope > p').textContent))
       box.append(node('p','smallNote','Practice does not award credit. Pass the recorded 10-question exam at 80% or higher. An authorized evaluator records hands-on performance separately.'))
+      const sheets=skillSources.filter(row=>row[0]===c.key)
+      const prep=node('div','drill')
+      const check=node('p','coach')
+      check.setAttribute('role','status')
+      prep.append(node('h3','','Prepare for the drill'),node('p','','Review each item with your instructor. This self-check clears when you leave.'))
+      for(const text of ['Identify the task and explain the required result.','Locate the equipment list and confirm the setup with your evaluator.','Explain hazards, protective measures and when to stop.','Review the scoring criteria and how to repeat a missed step.']){
+        const label=node('label'),tick=node('input')
+        tick.type='checkbox'
+        tick.onchange=()=>{
+          const count=prep.querySelectorAll('input:checked').length
+          check.textContent=count===4?'Discussion complete. Wait for instructor authorization before practice.':count+' of 4 items reviewed'
+        }
+        label.append(tick,document.createTextNode(text));prep.append(label)
+      }
+      prep.append(check)
+      if(sheets.length){
+        const select=node('select'),result=node('div')
+        select.setAttribute('aria-label','Related SFFMA skill sheet')
+        select.add(new Option('Related skill sheets ('+sheets.length+')',''))
+        sheets.forEach((r,i)=>select.add(new Option(r[2]+' · '+r[6],i)))
+        select.onchange=()=>result.replaceChildren(...(select.value?[sheetLink(sheets[select.value])]:[]))
+        prep.append(select,result)
+      }
+      prep.append(link('Browse all skill sheets','guide'))
+      box.append(prep)
       const start=btn('Go to recorded exam',()=>{
         const exam=$('exam-'+c.key)
         location.hash='memberpanel'
@@ -347,6 +412,7 @@
   window.academyMember=(id,grades=[])=>{
     const changed=member!==id
     nav.children[1].textContent=id?"Member dashboard":"Sign in / dashboard"
+    if(changed)window.resetSimulation?.()
     member=id;passed=new Set(grades)
     if(active&&changed&&!location.hash.startsWith("#study-"))show(read(active.key)?.step||0,false)
     fill()

@@ -74,3 +74,9 @@
  .courseTile{padding:12px 15px}
  .courseTile h3{font-size:18px;margin:4px 0 8px}
 }
+.sheetDirectory,.drill{padding:16px;background:#f2f6fa;border-radius:10px;margin:14px 0;overflow-wrap:anywhere}
+.sheetDirectory select,.sheetDirectory input,.drill select{width:100%;min-width:0;max-width:100%;margin:5px 0;padding:10px;font-size:16px}
+.drill label,.sheetLink{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #ccdbe6}
+.drill input{width:20px;height:20px;flex:none}
+#simulation button[aria-pressed]{display:block;width:100%;text-align:left;white-space:normal}
+#simulation button[aria-pressed=true]{background:#ffe7a4;color:#132c46;outline:2px solid #926300}

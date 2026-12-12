@@ -87,8 +87,22 @@ function simulation(){
  const clock=make('output')
  let timer
  const start=action('Start 100-question practice exam',()=>{
-  const bank=units.filter(u=>u.level===level.value).flatMap(u=>u.items.flatMap(item=>[0,1].map(side=>({u,item,side}))))
-  const questions=mixed(bank).slice(0,100)
+  const groups=practiceCourses().filter(c=>c.level===level.value).map(c=>{
+    const [prompt,answer,b,d,why]=courseCases[c.key]
+    const caseItem=[prompt,answer,why]
+    const bank=[{u:c,item:caseItem,side:0,heading:'Choose a response',options:mixed([caseItem,['',b],['',d]])}]
+    const lines=courseTranscripts[c.key]
+    const pairs=lines.flatMap((v,i)=>i%2?[[lines[i-1],v,v]]:[])
+    for(const item of pairs)bank.push({u:c,item,side:0,heading:'Apply the lesson',options:mixed(pairs.filter(x=>x!==item)).slice(0,2).concat(item)})
+    if(c.unit)for(const item of c.unit.items)bank.push({u:c,item,side:Math.random()<.5?1:0,terms:c.unit.items})
+    return [bank[0],...mixed(bank.slice(1))]
+  })
+  const selected=[]
+  while(selected.length<100&&groups.some(g=>g.length)){
+    for(const group of mixed(groups))if(group.length&&selected.length<100)selected.push(group.shift())
+  }
+  const questions=mixed(selected)
+  for(const q of questions)if(q.options)q.options=mixed(q.options)
   const responses=new Map()
   let index=0
   const deadline=Number(timing.value)?Date.now()+6000000:0
@@ -110,16 +124,25 @@ function simulation(){
     stats.set(u.title,v)
    }
    const summary='FF '+level.value+' · '+score+'/100 · '+(100-responses.size)+' unanswered'
-   history.append(make('p',summary))
+   try{
+     const key='tc356:prep:'+practiceIdentity()
+     localStorage.setItem(key,JSON.stringify([new Date().toLocaleDateString()+' · '+summary,...JSON.parse(localStorage.getItem(key)||'[]')].slice(0,20)))
+     loadScores()
+   }catch{history.append(make('p',summary))}
    body.replaceChildren(make('h3',summary),make('p','Topics by score, lowest first'))
-   for(const [k,v] of [...stats].sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]))body.append(make('p',k+' · '+v.join('/')))
+   for(const [k,v] of [...stats].sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1])){
+     const a=make('a',k+' · '+v.join('/')+' · Review lesson')
+     a.href='#lesson-'+questions.find(q=>q.u.title===k).u.key
+     body.append(make('p'))
+     body.lastChild.append(a)
+   }
    body.append(missed)
    body.scrollIntoView()
   }
   function render(){
    const q=questions[index],{item,u,side}=q
-   body.replaceChildren(make('p','Question '+(index+1)+' of 100 · '+responses.size+' answered'),make('h3',side?'Identify the term':'Choose the meaning'),make('p',item[side]))
-   q.options??=mixed([item,...mixed(u.items.filter(i=>i!==item)).slice(0,3)])
+   body.replaceChildren(make('p','Question '+(index+1)+' of 100 · '+responses.size+' answered'),make('h3',q.heading||(side?'Identify the term':'Choose the meaning')),make('p',item[side]))
+   q.options??=mixed([item,...mixed(q.terms.filter(i=>i!==item)).slice(0,3)])
    for(const opt of q.options){
     const b=action(opt[1-side],()=>{if(deadline&&Date.now()>=deadline)return finish();responses.set(q,opt);render()})
     b.setAttribute('aria-pressed',responses.get(q)===opt)
@@ -135,7 +158,18 @@ function simulation(){
   }
   render()
  })
- root.append(make('h3','Comprehensive terminology practice'),make('p','100 original review items from the new study units. Timing and length are local study options. No official questions or course credit.'),level,timing,start,clock,body,history)
+ function loadScores(){
+   history.replaceChildren(make('summary','Recent practice scores on this browser'))
+   try{for(const score of JSON.parse(localStorage.getItem('tc356:prep:'+practiceIdentity())||'[]'))history.append(make('p',score))}catch{}
+ }
+ window.resetSimulation=()=>{
+   clearInterval(timer);body.replaceChildren();clock.textContent=''
+   start.disabled=level.disabled=timing.disabled=false
+   history.replaceChildren()
+   queueMicrotask(loadScores)
+ }
+ document.addEventListener('DOMContentLoaded',loadScores)
+ root.append(make('h3','Comprehensive practice exam'),make('p','100 scenario, application and vocabulary questions across the selected level. Timing and length are local study options. No official questions or course credit.'),level,timing,start,clock,body,history)
 }
 simulation()
 window.renderIndex=(map,rows)=>{
@@ -252,11 +286,23 @@ window.reviewEvidence=async function(db,root,member,me,checks,results,grades,cou
   if(level==='II')docs.push('SFFMA structural Firefighter I certificate')
   const missing=docs.filter(x=>!verified(x))
   const pending=ids.filter(k=>!courses.some(c=>c.id===k)||!grades.some(g=>g.course_id===k&&g.passed)||!checks.some(s=>s.course_id===k)||checks.some(s=>s.course_id===k&&!results.find(r=>r.skill_id===s.id)?.passed))
-  const state=pending.length||missing.length?'Incomplete':'Local checks recorded · confirm with coordinator'
-  const headline='FF '+level+' · '+state+' · '+pending.length+' modules and '+missing.length+' documents outstanding'
+  const objectives=Object.keys(manualGuide).filter(id=>id.includes('-'+level+'.'))
+  const gaps=objectives.filter(id=>data.find(v=>v.kind==='task'&&v.requirement==='Manual evidence · '+id+(manualGuide[id][2]?'*':''))?.result!=='passed')
+  const state=!objectives.length||gaps.length||pending.length||missing.length?'Incomplete':'Local checks recorded · confirm with coordinator'
+  const headline='FF '+level+' · '+state+' · '+pending.length+' modules and '+missing.length+' documents outstanding · '+(objectives.length-gaps.length)+' of '+objectives.length+' objectives documented'
   root.insertBefore(make('p',headline),summary)
   summary.append(make('h4','Firefighter '+level))
   report.push([me.id===member?me.full_name:report[1]?.[0],'Local review','FF '+level,state])
+  report.push([report[1]?.[0],'Objective documentation','FF '+level,(objectives.length-gaps.length)+' of '+objectives.length])
+  if(gaps.length){
+   const link=make('a','Study an outstanding objective')
+   const choice=make('select')
+   choice.setAttribute('aria-label','Outstanding FF '+level+' objectives')
+   for(const id of gaps)choice.add(new Option(id+' · '+manualGuide[id][0],id))
+   const point=()=>{link.href='#'+studyCards.find(c=>c.ids.includes(choice.value)).anchor}
+   choice.onchange=point;point()
+   summary.append(choice,link)
+  }
   for(const doc of docs){
    const row=data.find(d=>d.requirement===doc&&d.kind==='external')
    const status=verified(doc)?'Verified':row?'Needs review':'Pending'
