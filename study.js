@@ -50,18 +50,75 @@
   restart()
   reset.onclick = () => {restart(); review.scrollIntoView()}
   document.querySelectorAll('a[href="#practiceReview"]').forEach(a=>a.onclick=()=>review.open=true)
-  form.addEventListener('submit',()=>{
-    const missed=[]
+  const groups=['Command','Command','Command','Command','Equipment','Water','Water','Safety','Safety','Safety','Prevention','Command','Equipment','Water','Command','Safety','Equipment','Command','Prevention','Command']
+  const controls=document.createElement('div')
+  controls.innerHTML='<label>Topic <select><option>All subjects</option></select></label> <button type="button">Start timed round · 60 seconds per question</button><output></output><details><summary>Practice history on this page</summary><ol></ol></details>'
+  review.insertBefore(controls,form)
+  const select=controls.querySelector('select')
+  for(const group of new Set(groups))select.add(new Option(group,group))
+  const clock=controls.querySelector('output')
+  const startTimer=controls.querySelector('button')
+  let timer,deadline
+  function stop(){
+    clearInterval(timer)
+    deadline=0
+    clock.textContent=''
+    startTimer.disabled=false
+  }
+  function resetRound(){
+    stop()
+    form.querySelectorAll('input,button').forEach(x=>x.disabled=false)
+    restart()
+    let n=0
+    for(const field of form.querySelectorAll('fieldset')){
+      field.hidden=select.selectedIndex>0&&groups[fields.indexOf(field)]!==select.value
+      field.querySelectorAll('input').forEach(x=>x.disabled=field.hidden)
+      if(!field.hidden){
+        const legend=field.querySelector('legend')
+        legend.textContent=legend.textContent.replace(/^\d+/,++n)
+      }
+    }
+  }
+  select.onchange=resetRound
+  reset.onclick=()=>{resetRound();review.scrollIntoView()}
+  startTimer.onclick=()=>{
+    resetRound()
+    startTimer.disabled=true
+    deadline=Date.now()+60000*fields.filter(f=>!f.hidden).length
+    function tick(){
+      const left=Math.ceil((deadline-Date.now())/1000)
+      if(left<=0)return grade(true)
+      clock.textContent='Time left · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
+    }
+    timer=setInterval(tick,500)
+    tick()
+  }
+  function grade(expired){
+    stop()
+    const stats=new Map()
+    let total=0,score=0
     fields.forEach((field,i)=>{
+      if(field.hidden)return
+      total++
       const correct=field.querySelector('[value="0"]')
-      const note=field.querySelector('p')||document.createElement('p')
-      if(!correct.checked) missed.push(field.querySelector('legend').textContent.split('.')[0])
+      const note=document.createElement('p')
+      const group=groups[i]
+      const counts=stats.get(group)||[0,0]
+      counts[1]++
+      if(correct.checked){score++;counts[0]++}
+      stats.set(group,counts)
       note.textContent=(correct.checked?'Correct. ':'Review · '+correct.parentElement.textContent.trim()+'. ')+reasons[i]
       field.append(note)
     })
-    if(missed.length) result.textContent+=' Review questions '+missed.sort((a,b)=>a-b).join(', ')+'.'
+    form.querySelectorAll('input,button').forEach(x=>x.disabled=true)
+    const breakdown=[...stats].sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1])
+    result.textContent=(expired?'Time expired. ':'')+'Practice score '+score+'/'+total+' · '+breakdown.map(([g,c])=>g+' '+c.join('/')).join(' · ')+(score<total?'. Review '+breakdown[0][0]+' first.':'')
+    const entry=document.createElement('li')
+    entry.textContent=result.textContent
+    controls.querySelector('ol').prepend(entry)
     result.scrollIntoView({block:'center'})
-  })
+  }
+  form.addEventListener('submit',e=>{e.preventDefault();grade(Boolean(deadline&&Date.now()>=deadline))})
   for(const a of document.querySelectorAll('[data-test]')) a.onclick=e=>{
     e.preventDefault()
     const exam=document.getElementById('exam-'+a.dataset.test)
