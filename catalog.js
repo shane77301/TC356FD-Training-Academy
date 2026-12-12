@@ -1051,5 +1051,161 @@ window.units = [
     "Coordinate with qualified operators and rescue personnel. A stopped motor does not prove energy isolation. Confirm responsibilities and avoid unplanned movement."
    ]
   ]
+ },
+ {
+  "section": 16,
+  "level": "I",
+  "key": "survival",
+  "title": "Firefighter survival and emergency communications",
+  "skill": "Using a training radio, PPE, SCBA and a clean-air prop, demonstrate a simulated Mayday, communicate location and air status, activate the training PASS and complete accountability with an evaluator. Never transmit a drill alert on an operational channel.",
+  "items": [
+   [
+    "Mayday",
+    "Urgent declaration of firefighter distress",
+    "Recognize trouble early. Use the department emergency procedure immediately rather than waiting for air depletion. State identity, location if known, problem, air and help needed."
+   ],
+   [
+    "Emergency identifier",
+    "Information distinguishing the member or crew in trouble",
+    "Give unit and individual identity under local procedure. If location is uncertain, describe the last known landmark, level and direction of travel without inventing certainty."
+   ],
+   [
+    "Air status",
+    "Current remaining breathing supply and any supply problem",
+    "Read the assigned equipment as trained. Control exertion, maintain respiratory protection and communicate changes. A low-air alert is not a planned starting point for withdrawal."
+   ],
+   [
+    "Personal alert",
+    "Audible distress signal supporting nearby searchers",
+    "Use the PASS in accordance with training and equipment instructions. It supplements the radio report. Maintain communication and update command as conditions change."
+   ],
+   [
+    "Rapid intervention crew",
+    "Dedicated firefighters assigned to rescue other responders",
+    "Stay ready, track crew locations and identify access concerns under command. Routine outside support and an assigned intervention team can have different staffing duties."
+   ],
+   [
+    "Two-in/two-out",
+    "Baseline interior team and outside rescue coverage for qualifying structural firefighting",
+    "Maintain contact and appropriate outside rescue capability. Local rules can impose additional requirements. The limited emergency rescue provision is not general permission for understaffed attack."
+   ]
+  ]
+ },
+ {
+  "section": 16,
+  "level": "I",
+  "key": "lighting",
+  "title": "Scene lighting and electrical safety",
+  "skill": "Use a disconnected light tower, cords and site diagram with an instructor. Identify defects, demonstrate stable placement, mark safe cable routing and obtain approval before any powered exercise.",
+  "items": [
+   [
+    "Scene survey",
+    "Assessment of hazards and work areas before setup",
+    "Identify the work zone and evacuation route before unloading. Keep clear of suspected energized hazards and request qualified utility control."
+   ],
+   [
+    "Ground-fault protection",
+    "Device intended to interrupt current when leakage is detected",
+    "Use approved equipment and prescribed checks. Protection cannot eliminate every shock hazard. Water, damaged insulation or a tripped device require reassessment."
+   ],
+   [
+    "Cord inspection",
+    "Examination of insulation, plugs and strain relief",
+    "Remove damaged equipment from use, tag it and notify the responsible officer. Improvised tape does not establish safe serviceability."
+   ],
+   [
+    "Generator exhaust control",
+    "Separation of combustion gases from people and occupied spaces",
+    "Operate combustion equipment outdoors per manufacturer guidance, away from air intakes. Carbon monoxide cannot be detected reliably by smell."
+   ],
+   [
+    "Glare management",
+    "Aiming light to preserve vision for crews and drivers",
+    "Assess the view from multiple safe locations. Use overlapping light to limit deep shadows without directing glare into traffic or a working crew."
+   ],
+   [
+    "Load planning",
+    "Comparison of connected electrical demand with equipment capacity",
+    "Four 150-watt lamps total 600 watts before other loads. Confirm ratings, startup demand and cord limits with the responsible operator. Arithmetic alone does not authorize connection."
+   ]
+  ]
+ },
+ {
+  "section": 12,
+  "level": "I",
+  "key": "combustion",
+  "title": "Combustion chemistry and flammable ranges",
+  "skill": "With a classroom safety data sheet and vapor concentration cards, identify relevant properties, explain a changing atmosphere and communicate uncertainty. Use no live fuel or ignition source.",
+  "items": [
+   [
+    "Flash point",
+    "Lowest liquid temperature producing enough vapor for momentary ignition under a specified test",
+    "The vapor burns rather than the bulk liquid. Test methods and conditions matter. A flash point does not predict every field condition."
+   ],
+   [
+    "Fire point",
+    "Test temperature at which burning continues after ignition for the specified interval",
+    "Continued vapor production supports sustained combustion in the test. Compare values only when the material and test conditions are understood."
+   ],
+   [
+    "Autoignition temperature",
+    "Temperature associated with ignition without an external spark or flame under test conditions",
+    "Surface conditions, pressure and geometry influence ignition. Treat published values as laboratory reference data, never as a field safety boundary."
+   ],
+   [
+    "Lower flammable limit",
+    "Lowest fuel concentration supporting flame propagation under specified conditions",
+    "A low reading in one location cannot establish safety elsewhere. Layers, time, sensor limits and changing ventilation affect interpretation."
+   ],
+   [
+    "Upper flammable limit",
+    "Highest fuel concentration supporting flame propagation under specified conditions",
+    "Dilution can bring an initially rich mixture into a dangerous range. Report uncertainty to command. Never use a rich atmosphere as evidence of safe entry."
+   ],
+   [
+    "Fire tetrahedron",
+    "Model connecting fuel, heat, oxidizer and sustaining chemical chain reaction",
+    "Heat removal, fuel control, oxygen limitation and chemical inhibition explain different extinguishing effects. Real incidents can restore a missing factor and permit rekindle."
+   ]
+  ]
+ },
+ {
+  "section": 9,
+  "level": "II",
+  "key": "outreach",
+  "title": "Public demonstrations and home safety",
+  "skill": "With approved teaching props, a practice alarm and a home plan, deliver a supervised home safety visit. Demonstrate accessible messaging, correct an unsafe answer and document a follow-up without collecting unnecessary personal data.",
+  "items": [
+   [
+    "Stop, drop and roll",
+    "Response taught for clothing on fire",
+    "Teach people to stop moving, drop safely, cover the face and roll until flames are out. Use a clean practice mat and no flame. Activate emergency care for burns."
+   ],
+   [
+    "Home escape drill",
+    "Rehearsal of exiting and meeting outside",
+    "Plan two ways out of each room where possible. Include assistance needs, practice from sleeping areas and emphasize staying outside and calling for help."
+   ],
+   [
+    "Smoke alarm placement",
+    "Coverage inside sleeping rooms, outside sleeping areas and on every level",
+    "Use current local requirements and manufacturer instructions. Interconnection helps occupants receive warning when smoke is detected elsewhere."
+   ],
+   [
+    "Alarm testing",
+    "Routine check using the device’s approved test feature",
+    "Follow manufacturer instructions for batteries and replacement. A common replacement interval is ten years for smoke alarms. Refer uncertain devices to approved guidance."
+   ],
+   [
+    "Youth firesetting referral",
+    "Connecting a family with a qualified intervention program",
+    "Keep ignition sources secured and promote supervision. Avoid labels or amateur diagnosis. Follow safeguarding policy and connect caregivers with trained local resources."
+   ],
+   [
+    "Accessible instruction",
+    "Adapting delivery to the needs of the audience",
+    "Ask about communication needs in advance. Use teach-back to verify the safety behavior rather than assuming a handout reached every participant."
+   ]
+  ]
  }
 ]

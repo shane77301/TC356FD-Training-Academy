@@ -139,6 +139,7 @@ function simulation(){
 }
 simulation()
 window.renderIndex=(map,rows)=>{
+ window.objectiveList=[]
  if(!rows?.length)return
  const filter=make('input')
  filter.type='search'
@@ -156,7 +157,11 @@ window.renderIndex=(map,rows)=>{
    const a=make('a',code+' · Manual PDF p. '+page)
    a.href='https://www.sffmatx.org/s/2025_03_Manual-75wd.pdf#page='+page
    a.target='_blank';a.rel='noopener'
-   box.append(a,make('p',refs.join(', ')||'Check standard in manual'),make('p',sheets.join(' · ')||'Consult coordinator for documentation'))
+   const [title,external,standards]=r.source_notes?.[code]||['',[],refs]
+   window.objectiveList.push({code,page,title,keys,external,sheets})
+   box.append(a,make('h4',title),make('p',standards.join(', ')||'Check standard in manual'),make('p',sheets.join(' · ')||'Consult coordinator for documentation'))
+   if(external.length)box.append(make('p','Listed coursework · '+external.join(', ')))
+   box.append(make('p','Related study and local examination'))
    for(const k of keys){
     const l=make('a',byId('lesson-'+k)?.querySelector('summary').textContent||k)
     l.href='#lesson-'+k
@@ -178,6 +183,58 @@ window.reviewEvidence=async function(db,root,member,me,checks,results,grades,cou
  const {data,error}=await db.from('training_verifications').select('*').eq('member_id',member).order('evaluated_at',{ascending:false}).order('id',{ascending:false})
  if(error){root.append(make('p','Evidence unavailable · '+error.message));return}
  const canReview=member!==me.id&&['instructor','admin'].includes(me.role)
+ if(['admin','instructor','command'].includes(me.role)&&window.objectiveList?.length){
+  const panel=make('details')
+  const list=window.objectiveList
+  const count=list.filter(o=>data.find(v=>v.requirement==='Manual evidence · '+o.code)?.result==='passed').length
+  panel.append(make('summary','Manual evidence references · '+count+' of '+list.length+' documented'))
+  panel.append(make('p','Record official sheet references and evidence for the coordinator. These references do not change local grades or award credentials. Inspect all subparts on the linked page before recording documentation.'))
+  const query=make('input');query.placeholder='Filter by objective, code or skill sheet';query.type='search'
+  query.setAttribute('aria-label',query.placeholder)
+  const picker=make('select')
+  picker.setAttribute('aria-label','Manual objective')
+  const detail=make('div')
+  const draw=()=>{
+   detail.replaceChildren()
+   const o=list.find(x=>x.code===picker.value)
+   if(!o)return detail.append(make('p','No matching objectives.'))
+   const link=make('a','Manual · PDF page '+o.page)
+   link.href='https://www.sffmatx.org/s/2025_03_Manual-75wd.pdf#page='+o.page
+   link.target='_blank';link.rel='noopener'
+   const requirement='Manual evidence · '+o.code
+   detail.append(link,make('p',o.title),make('p',[...o.sheets,...o.external].join(' · ')||'Refer to the full manual for evidence guidance.'))
+   for(const v of data.filter(v=>v.requirement===requirement))detail.append(make('p',v.result+' · '+new Date(v.evaluated_at).toLocaleDateString()+' · '+v.notes))
+   if(!canReview)return
+   const note=make('textarea')
+   note.placeholder='Evidence location, date, evaluator and remaining gaps'
+   const message=make('p')
+   async function submit(result){
+    if(!note.value.trim()){message.textContent='Include the evidence or gap.';return}
+    if(!confirm('Save '+result.replace('_',' ')+' for '+o.code+' on this member record?'))return
+    a.disabled=b.disabled=true
+    const {error}=await db.from('training_verifications').insert({member_id:member,evaluator_id:me.id,course_id:o.keys[0],kind:'task',requirement,result,notes:note.value.trim()})
+    if(error){message.textContent=error.message;a.disabled=b.disabled=false}
+    else await refresh()
+   }
+   const a=action('Record documentation reviewed',()=>submit('passed')),b=action('Flag missing evidence',()=>submit('needs_review'))
+   detail.append(note,a,b,message)
+  }
+  function fill(){
+   picker.replaceChildren()
+   for(const o of list.filter(o=>[o.code,o.title,...o.sheets,...o.external].join(' ').toLowerCase().includes(query.value.toLowerCase().trim()))){
+    const v=data.find(v=>v.requirement==='Manual evidence · '+o.code)
+    picker.add(new Option(o.code+' · '+(v?.result==='passed'?'Recorded':v?'Review':'Open')+' · '+o.title,o.code))
+   }
+   draw()
+  }
+  picker.onchange=draw;query.oninput=fill;fill()
+  panel.append(query,picker,detail)
+  root.append(panel)
+  for(const o of list){
+   const v=data.find(v=>v.requirement==='Manual evidence · '+o.code)
+   report.push([report[1]?.[0],'Manual evidence',o.code+' · '+o.title,v?.result||'Unrecorded',v?.evaluated_at,v?.evaluator_id,v?.notes])
+  }
+ }
  const summary=make('details')
  summary.append(make('summary','Certification documentation · department review'))
  root.append(summary)
