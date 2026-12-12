@@ -140,6 +140,7 @@ function simulation(){
 simulation()
 window.renderIndex=(map,rows)=>{
  window.objectiveList=[]
+ const documentGuide=make('a','Download department reference checklist (PDF)');documentGuide.href='TC356-training-sources.pdf';documentGuide.download='TC356-training-sources.pdf';documentGuide.className='studyLink';map.append(documentGuide)
  if(!rows?.length)return
  const filter=make('input')
  filter.type='search'
@@ -161,7 +162,8 @@ window.renderIndex=(map,rows)=>{
    window.objectiveList.push({code,page,title,keys,external,sheets})
    box.append(a,make('h4',title),make('p',standards.join(', ')||'Check standard in manual'),make('p',sheets.join(' · ')||'Consult coordinator for documentation'))
    if(external.length)box.append(make('p','Listed coursework · '+external.join(', ')))
-   box.append(make('p','Related study and local examination'))
+   box.append(make('p','Study and assessment references'))
+   window.appendStudyLinks(box,code)
    for(const k of keys){
     const l=make('a',byId('lesson-'+k)?.querySelector('summary').textContent||k)
     l.href='#lesson-'+k
@@ -201,6 +203,7 @@ window.reviewEvidence=async function(db,root,member,me,checks,results,grades,cou
    const link=make('a','Manual · PDF page '+o.page)
    link.href='https://www.sffmatx.org/s/2025_03_Manual-75wd.pdf#page='+o.page
    link.target='_blank';link.rel='noopener'
+   window.appendStudyLinks(detail,o.code)
    const requirement='Manual evidence · '+o.code
    detail.append(link,make('p',o.title),make('p',[...o.sheets,...o.external].join(' · ')||'Refer to the full manual for evidence guidance.'))
    for(const v of data.filter(v=>v.requirement===requirement))detail.append(make('p',v.result+' · '+new Date(v.evaluated_at).toLocaleDateString()+' · '+v.notes))
