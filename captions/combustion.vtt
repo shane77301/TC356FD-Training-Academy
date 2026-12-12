@@ -1,0 +1,38 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:08.000
+Which measured property concerns a brief flash when an external ignition source is present?
+
+00:00:08.000 --> 00:00:19.000
+Flash point. The vapor burns rather than the bulk liquid. Test methods and conditions matter. A flash point does not predict every field condition.
+
+00:00:19.000 --> 00:00:26.000
+What property distinguishes sustained burning from a momentary vapor flash?
+
+00:00:26.000 --> 00:00:37.000
+Fire point. Continued vapor production supports sustained combustion in the test. Compare values only when the material and test conditions are understood.
+
+00:00:37.000 --> 00:00:44.000
+Which property concerns ignition from heating alone in a specified test?
+
+00:00:44.000 --> 00:00:56.000
+Autoignition temperature. Surface conditions, pressure and geometry influence ignition. Treat published values as laboratory reference data, never as a field safety boundary.
+
+00:00:56.000 --> 00:01:04.000
+What boundary separates a mixture too lean to propagate flame from the flammable range?
+
+00:01:04.000 --> 00:01:16.000
+Lower flammable limit. A low reading in one location cannot establish safety elsewhere. Layers, time, sensor limits and changing ventilation affect interpretation.
+
+00:01:16.000 --> 00:01:24.000
+Which boundary is exceeded in a mixture described as too rich to propagate flame?
+
+00:01:24.000 --> 00:01:37.000
+Upper flammable limit. Dilution can bring an initially rich mixture into a dangerous range. Report uncertainty to command. Never use a rich atmosphere as evidence of safe entry.
+
+00:01:37.000 --> 00:01:45.000
+Which model adds the chemical chain reaction to the traditional three-factor fire model?
+
+00:01:45.000 --> 00:02:00.000
+Fire tetrahedron. Heat removal, fuel control, oxygen limitation and chemical inhibition explain different extinguishing effects. Real incidents can restore a missing factor and permit rekindle.
+

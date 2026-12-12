@@ -1,0 +1,357 @@
+(() => {
+  const $=id=>document.getElementById(id)
+  const node=(tag,cls='',text='')=>{
+    const e=document.createElement(tag)
+    e.className=cls
+    if(text)e.textContent=text
+    return e
+  }
+  const btn=(text,fn,cls='')=>{
+    const b=node('button',cls,text)
+    b.type='button';b.onclick=fn;return b
+  }
+  const link=(text,id,cls='')=>{
+    const a=node('a',cls,text);a.href='#'+id;return a
+  }
+  const area=$('academyCurriculum'),account=$('account'),external=$('requiredTraining').closest('main')
+  const sources=area.lastElementChild
+  const practice=$('practiceReview'),guide=$('guide')
+  const top=document.querySelector('body > main:first-of-type')
+  const install=top.querySelector('details')
+  const nav=node('nav','schoolNav')
+  nav.setAttribute('aria-label','Academy')
+  const routes=[['academyCurriculum','Courses'],['memberpanel','Sign in / dashboard'],['requiredTraining','External courses'],['practiceReview','Exam prep'],['guide','References']]
+  for(const [id,text] of routes)nav.append(link(text,id))
+  top.replaceChildren(nav)
+  top.className='schoolMenu'
+  const home=node('div','courseHome'),player=node('div','classroom'),references=node('section','referenceDesk')
+  const groups=[
+    ['I','Firefighter I','orientation chain radio accountability health survival lighting respiratory behavior combustion construction entry ladders rope hose streams water extinguishers search ventilation control salvage wildland origin education hazmat'],
+    ['II','Firefighter II','ics coordination reports testing foam extrication vehicle technical inspection outreach planning systems evidence collapse'],
+    ['D','Department','pump']
+  ]
+  const courses=groups.flatMap(([level,label,ids])=>ids.split(' ').map(key=>{
+    const source=$('lesson-'+key)
+    const title=source.querySelector('summary').textContent.trim().replace(/^(FF|Firefighter) II? · /,'')
+    const cards=studyCards.filter(c=>c.key===key)
+    return {key,title,source,cards,level,label,unit:units.find(u=>u.key===key),search:(title+' '+source.textContent).toLowerCase()}
+  }))
+  const deck=new Map(courses.map(c=>[c.key,c]))
+  const title=node('h2','','Course library'),filters=node('div','courseFilters'),grid=node('div','courseGrid')
+  const search=node('input');search.type='search';search.placeholder='Find a course or skill';search.setAttribute('aria-label',search.placeholder)
+  const count=node('span','courseCount');count.setAttribute('aria-live','polite')
+  const pages=node('div','coursePages'),resume=node('div','resume')
+  let filter='all',page=0,active=null,current=0,member='guest',passed=new Set(),restore=()=>{},lastCard=null
+  const perPage=6
+  function read(key){
+    try{return JSON.parse(localStorage.getItem('tc356:study:'+member+':'+key))}catch{return null}
+  }
+  function save(key,value){
+    try{localStorage.setItem('tc356:study:'+member+':'+key,JSON.stringify(value))}catch{}
+  }
+  function fill(){
+    const query=search.value.toLowerCase().trim()
+    const matches=courses.filter(c=>(filter==='all'||filter===c.level)&&c.search.includes(query))
+    const total=Math.ceil(matches.length/perPage)
+    page=Math.max(0,Math.min(page,total-1))
+    const last=deck.get(read('recent'))
+    resume.replaceChildren()
+    if(last)resume.append(link('Resume · '+last.title+' →','lesson-'+last.key,'continue'))
+    grid.replaceChildren()
+    count.textContent=matches.length+' courses'
+    for(const c of matches.slice(page*perPage,(page+1)*perPage)){
+      const state=read(c.key)
+      const tile=link('','lesson-'+c.key,'courseTile')
+      const badge=passed.has(c.key)?'Knowledge passed':state?'Resume step '+(state.step+1):'Start course'
+      tile.append(node('small','',c.label),node('h3','',c.title),node('span','',badge+' →'))
+      grid.append(tile)
+    }
+    if(!matches.length)grid.append(node('p','','No matches. Try another topic or level.'))
+    pages.replaceChildren()
+    if(total>1){
+      const turn=dir=>{page+=dir;fill();home.scrollIntoView({block:'start'});grid.firstChild.focus({preventScroll:true})}
+      const prev=btn('← Previous',()=>turn(-1)),next=btn('Next →',()=>turn(1))
+      prev.disabled=page===0;next.disabled=page===total-1
+      pages.append(prev,node('span','',(page+1)+' / '+total),next)
+    }
+  }
+  for(const [v,t] of [['all','All courses'],...groups]){
+    const b=btn(t,()=>{
+      filter=v;page=0
+      for(const x of filters.children)x.setAttribute('aria-pressed',String(x===b))
+      fill()
+    })
+    b.setAttribute('aria-pressed',String(v==='all'));filters.append(b)
+  }
+  search.oninput=()=>{page=0;fill()}
+  const head=node('div','courseHead')
+  head.append(title,count)
+  home.append(head,resume,search,filters,grid,pages,install)
+  const standards=sources.querySelector('aside')
+  references.append(guide,standards)
+  guide.open=true
+  area.append(home,player,references)
+  $('library').hidden=true;sources.hidden=true
+  practice.querySelector('summary').style.display='none'
+  practice.querySelector('summary').after(node('h2','','Optional SFFMA Exam Preparation'))
+  function move(el,box){
+    const marker=document.createComment('course activity')
+    el.before(marker);box.append(el)
+    const old=restore;restore=()=>{marker.replaceWith(el);old()}
+  }
+  function cleanup(){
+    player.querySelectorAll('video').forEach(v=>v.pause())
+    restore();restore=()=>{}
+    player.replaceChildren()
+  }
+  function practiceQuestion(box,prompt,answer,options,why){
+    const status=node('div','coach')
+    status.setAttribute('role','status')
+    const controls=node('div','responses')
+    box.append(node('p','situation',prompt),controls,status)
+    for(const text of mixed([answer,...options])){
+      const option=btn(text,()=>{
+        const ok=text===answer
+        for(const x of controls.children)x.className=''
+        option.className=ok?'right':'wrong'
+        status.replaceChildren(node('strong','',ok?'Correct. ':'Try again. '),document.createTextNode(why))
+        if(ok)for(const x of controls.children)x.disabled=true
+        status.scrollIntoView({block:'nearest'})
+      })
+      controls.append(option)
+    }
+  }
+  function scenario(c,box){
+    const [question,correct,a,b,reason]=courseCases[c.key]
+    practiceQuestion(box,question,correct,[a,b],reason)
+  }
+  function video(c,box){
+    const v=node('video')
+    v.controls=true;v.playsInline=true;v.preload='metadata'
+    v.src='media/'+c.key+'.mp4?v=spoken1'
+    v.setAttribute('aria-label',c.title+' narrated review')
+    const track=node('track')
+    track.kind='captions';track.label='English';track.srclang='en';track.src='captions/'+c.key+'.vtt'
+    v.append(track)
+    const note=node('p','smallNote','Synthetic narration · English captions available. Pause at each question to think through your answer.')
+    const full=node('a','','Open video separately');full.href=v.src;full.target='_blank';full.rel='noopener'
+    const transcript=node('div','transcript')
+    transcript.hidden=true
+    const toggle=btn('Show transcript',()=>{
+      transcript.hidden=!transcript.hidden
+      toggle.textContent=transcript.hidden?'Show transcript':'Hide transcript'
+      toggle.setAttribute('aria-expanded',String(!transcript.hidden))
+    },'quiet')
+    for(const [i,line] of courseTranscripts[c.key].entries()){
+      transcript.append(node(i%2?'p':'strong','',line))
+    }
+    box.append(v,note,full,toggle,transcript)
+  }
+  function cardPage(c,card,box){
+    const p=node('div','reading')
+    p.append(node('p','',card.lesson))
+    const original=$(card.anchor)
+    for(const note of original.querySelectorAll(':scope > p:not(:first-of-type)'))p.append(node('p','smallNote',note.textContent))
+    const related=c.cards.filter(x=>x!==card)
+    const choices=[card,...mixed(related),...mixed(studyCards.filter(x=>x.key!==c.key))]
+    const candidates=choices.filter((x,i)=>choices.findIndex(y=>y.title===x.title)===i).slice(0,3)
+    const review=btn('Practice matching',()=>{
+      const pool=mixed(candidates)
+      function match(){
+        p.replaceChildren()
+        const target=pool.pop()
+        const lines=target.lesson.split(/(?<=[.!?])\s+/)
+        box.querySelector('h2').textContent='Match the principle to the topic'
+        practiceQuestion(p,lines.slice(-2).join(' '),target.title,candidates.filter(x=>x!==target).map(x=>x.title),lines[0])
+        if(pool.length)p.append(btn('Next match',match))
+        p.append(btn('Read again',()=>show(current),'quiet'))
+      }
+      match()
+    },'quiet')
+    p.append(review)
+    box.append(p,node('p','smallNote','Objective '+card.tag))
+  }
+  function legacy(c,add){
+    const s=c.source
+    const scenario=s.querySelector('.scenarioLab')
+    if(scenario)add('Written response',box=>{
+      const field=scenario.querySelector('textarea')
+      box.append(node('p','',scenario.querySelector('p').textContent))
+      field.setAttribute('aria-label','Your response')
+      move(field,box)
+      const feedback=node('div','coach')
+      box.append(btn('Compare your response',()=>{
+        const answer=scenario.querySelector('details').cloneNode(true)
+        answer.querySelector('summary').remove()
+        feedback.textContent=field.value.trim()?answer.textContent.trim():'Write your response before comparing.'
+      }),feedback)
+    })
+    const visual=s.querySelector('.visualLesson')
+    if(visual)add('Visual walkthrough',box=>{
+      const figures=[visual.querySelector('figure'),visual.querySelector(':scope > svg')]
+      const frame=node('div','visualFrame')
+      const steps=[...visual.querySelectorAll('ol li')].map(x=>x.textContent)
+      let n=0
+      function paint(){
+        frame.replaceChildren(figures[n].cloneNode(true))
+        if(n)frame.append(node('p','smallNote','Conceptual diagram. Check the equipment and procedures used by your department.'))
+      }
+      const change=btn('View labeled diagram',()=>{n=1-n;paint();change.textContent=n?'View overview':'View labeled diagram'},'quiet')
+      paint();box.append(frame,change)
+      const guide=node('ol')
+      for(const text of steps)guide.append(node('li','',text))
+      box.append(guide)
+      const q=visual.querySelector('details p'),a=visual.querySelector('details details')
+      if(q&&a){
+        const answer=a.cloneNode(true);answer.querySelector('summary').remove()
+        const out=node('p','coach')
+        box.append(node('p','situation',q.textContent),btn('Check your reasoning',()=>out.textContent=answer.textContent.trim()),out)
+      }
+    })
+    const chapters=[...s.querySelectorAll(':scope > h4,:scope > h3')]
+    for(const h of chapters){
+      if(['Knowledge instruction','Required supervised practical objectives'].includes(h.textContent))continue
+      const nodes=[]
+      for(let x=h.nextElementSibling;x&&x.matches('p,ul,ol');x=x.nextElementSibling){
+        if(!x.textContent.startsWith('Pass the recorded exam'))nodes.push(x)
+      }
+      if(nodes.length)add(h.textContent,box=>nodes.forEach(x=>box.append(x.cloneNode(true))))
+    }
+    const fig=s.querySelector(':scope > figure'),aside=s.querySelector(':scope > aside')
+    if(fig||aside)add('Further study',box=>{
+      if(fig)box.append(fig.cloneNode(true))
+      if(aside)box.append(aside.cloneNode(true))
+    })
+  }
+  function build(c){
+    const steps=[]
+    const add=(label,run,anchor)=>steps.push({label,run,anchor})
+    add('Your first decision',box=>scenario(c,box))
+    add('Watch and listen',box=>video(c,box))
+    if(c.unit){
+      const list=c.unit.items
+      for(let start=0;start<list.length;start+=3){
+        const slice=list.slice(start,start+3)
+        add('Key concepts '+(1+start/3),box=>{
+          let idx=0
+          const body=node('div','flashcard')
+          function draw(){
+            const [term,def,why]=slice[idx]
+            body.replaceChildren(node('small','','Card '+(idx+1)+' of '+slice.length),node('h3','',term),node('p','',def+'.'))
+            const expand=btn('How does this apply?',()=>{
+              expand.remove()
+              body.append(node('p','coach',why),btn(idx===slice.length-1?'Review cards':'Next card →',()=>{idx=(idx+1)%slice.length;draw()}))
+            })
+            body.append(expand)
+          }
+          draw();box.append(body)
+        })
+      }
+    }else legacy(c,add)
+    for(const card of c.cards)add(card.title,box=>cardPage(c,card,box),card.anchor)
+    for(const lab of c.source.querySelectorAll(':scope > section')){
+      if(lab.querySelector('video')||lab.matches('.visualLesson,.scenarioLab'))continue
+      add(lab.querySelector('h3')?.textContent||'Skill lab',box=>move(lab,box))
+    }
+    add('Knowledge check',box=>{
+      const lines=courseTranscripts[c.key]
+      const pool=mixed(c.unit?.items||lines.flatMap((line,i)=>i%2?[[line,lines[i-1],line]]:[]))
+      let n=0
+      const next=()=>{
+        box.querySelectorAll('.situation,.responses,.coach,.another').forEach(x=>x.remove())
+        const item=pool[n++%pool.length]
+        practiceQuestion(box,item[1],item[0],mixed(pool.filter(x=>x!==item)).slice(0,3).map(x=>x[0]),item[2])
+        box.append(btn('Another question',next,'quiet another'))
+      }
+      next()
+    })
+    add('Practical and exam',box=>{
+      box.append(node('h3','','Supervised training'))
+      const tasks=c.source.querySelector(':scope > ul')
+      if(tasks)box.append(tasks.cloneNode(true))
+      else box.append(node('p','',c.unit?.skill||c.source.querySelector(':scope > p').textContent))
+      box.append(node('p','smallNote','Practice does not award credit. Pass the recorded 10-question exam at 80% or higher. An authorized evaluator records hands-on performance separately.'))
+      const start=btn('Go to recorded exam',()=>{
+        const exam=$('exam-'+c.key)
+        location.hash='memberpanel'
+        if(exam)setTimeout(()=>{exam.scrollIntoView({block:'center'});exam.click()},80)
+      })
+      box.append(start,link('Return to library','academyCurriculum','returnLibrary'))
+    })
+    return steps
+  }
+  const sheet=node('div','lessonSheet')
+  const bar=node('div','lessonBar')
+  const stage=node('section','stage')
+  const rail=node('div','stepRail')
+  const foot=node('div','stepNav')
+  const body=node('div','courseBody')
+  function show(index,scroll=true){
+    cleanup()
+    const c=active
+    current=Math.max(0,Math.min(index,c.steps.length-1))
+    const step=c.steps[current]
+    const title=node('h2','',step.label)
+    title.tabIndex=-1
+    stage.replaceChildren(node('small','overline','STEP '+(current+1)+' OF '+c.steps.length),title)
+    step.run(stage)
+    const progress=node('progress')
+    progress.max=c.steps.length;progress.value=current+1;progress.setAttribute('aria-label','Position in this course')
+    bar.replaceChildren(link('← Courses','academyCurriculum'),node('strong','',c.title),progress)
+    rail.replaceChildren()
+    rail.setAttribute('aria-label','Course steps')
+    c.steps.forEach((s,i)=>{
+      const b=btn((i+1)+'. '+s.label,()=>show(i))
+      if(i===current)b.setAttribute('aria-current','step')
+      rail.append(b)
+    })
+    const previous=btn('← Back',()=>show(current-1),'quiet')
+    previous.disabled=!current
+    const outline=btn('Steps',()=>{rail.classList.toggle('expanded');outline.setAttribute('aria-expanded',rail.classList.contains('expanded'))},'mobileSteps')
+    rail.classList.remove('expanded')
+    foot.replaceChildren(previous,outline,current<c.steps.length-1?btn('Next →',()=>show(current+1)):link('Courses','academyCurriculum'))
+    sheet.replaceChildren(stage,foot)
+    body.replaceChildren(rail,sheet)
+    player.append(bar,body)
+    save(c.key,{step:current});save('recent',c.key)
+    const route=step.anchor||'lesson-'+c.key
+    if(location.hash!=='#'+route)history.replaceState(null,'','#'+route)
+    if(scroll){player.scrollIntoView({block:'start'});title.focus({preventScroll:true})}
+  }
+  function route(){
+    const id=location.hash.slice(1)
+    let c=deck.get(id.replace(/^lesson-/,''))
+    if(id.startsWith('study-'))c=deck.get(studyCards.find(x=>x.anchor===id)?.key)
+    const login=['account','memberpanel','login','register'].includes(id)||id.includes('access_token=')||id.includes('type=recovery')||id.startsWith('exam-')
+    const tab=login?'memberpanel':['practiceReview','guide','requiredTraining'].includes(id)?id:'academyCurriculum'
+    for(const a of nav.children)a.setAttribute('aria-current',a.hash==='#'+tab?'page':'false')
+    area.hidden=login||tab==='requiredTraining'
+    account.hidden=!login;external.hidden=tab!=='requiredTraining'
+    practice.hidden=tab!=='practiceReview';practice.open=!practice.hidden
+    references.hidden=tab!=='guide'
+    player.hidden=!c
+    home.hidden=!!c||tab!=='academyCurriculum'
+    cleanup()
+    active=c
+    if(c){
+      if(!c.source.open)c.source.open=true
+      else c.source.ontoggle?.()
+      c.steps??=build(c)
+      const at=c.steps.findIndex(x=>x.anchor===id)
+      show(at>=0?at:(read(c.key)?.step||0))
+    }else{
+      fill()
+      if(id&&!id.includes('access_token='))top.scrollIntoView()
+    }
+  }
+  window.academyMember=(id,grades=[])=>{
+    const changed=member!==id
+    nav.children[1].textContent=id?"Member dashboard":"Sign in / dashboard"
+    member=id;passed=new Set(grades)
+    if(active&&changed&&!location.hash.startsWith("#study-"))show(read(active.key)?.step||0,false)
+    fill()
+  }
+  window.academyNavigate=id=>{if(location.hash==='#'+id)route();else location.hash=id}
+  window.addEventListener('hashchange',route)
+  route()
+})()
