@@ -3,36 +3,54 @@ WEBVTT
 00:00:00.000 --> 00:00:08.000
 What response plan determines the units ordinarily dispatched on the first notification?
 
-00:00:08.000 --> 00:00:19.000
-First-alarm assignment. Assignments vary by location and occupancy. Compare dispatched units with actual arrivals and report unfilled resource needs.
+00:00:08.000 --> 00:00:12.940
+First-alarm assignment. Assignments vary by location and occupancy.
 
-00:00:19.000 --> 00:00:26.000
+00:00:12.940 --> 00:00:19.500
+Compare dispatched units with actual arrivals and report unfilled resource needs.
+
+00:00:19.500 --> 00:00:26.500
 Which communication specifies two more engines and where they should check in?
 
-00:00:26.000 --> 00:00:37.000
-Resource request. Use the local dispatch procedure, state urgency and confirm acknowledgment. A request does not guarantee a resource has arrived.
+00:00:26.500 --> 00:00:33.020
+Resource request. Use the local dispatch procedure, state urgency and confirm acknowledgment.
 
-00:00:37.000 --> 00:00:44.000
+00:00:33.020 --> 00:00:37.500
+A request does not guarantee a resource has arrived.
+
+00:00:37.500 --> 00:00:45.000
 What prevents two responses at the same address on one day from being combined?
 
-00:00:44.000 --> 00:00:54.000
-Incident identifier. Match the dispatch reference before entering details. Follow agency procedures for linked mutual-aid records.
+00:00:45.000 --> 00:00:50.140
+Incident identifier. Match the dispatch reference before entering details.
 
-00:00:54.000 --> 00:01:00.000
+00:00:50.140 --> 00:00:55.000
+Follow agency procedures for linked mutual-aid records.
+
+00:00:55.000 --> 00:01:01.500
 What should be checked if a unit is listed as clearing before arrival?
 
-00:01:00.000 --> 00:01:10.000
-Chronology. Compare source timestamps, dates and midnight rollover. Preserve original entries and document authorized corrections.
+00:01:01.500 --> 00:01:06.280
+Chronology. Compare source timestamps, dates and midnight rollover.
 
-00:01:10.000 --> 00:01:17.000
+00:01:06.280 --> 00:01:11.000
+Preserve original entries and document authorized corrections.
+
+00:01:11.000 --> 00:01:18.000
 Which report section should explain actions and results without speculation?
 
-00:01:17.000 --> 00:01:27.000
-Objective narrative. Write what the crew encountered and did. Attribute witness statements and avoid unsupported conclusions about responsibility.
+00:01:18.000 --> 00:01:22.020
+Objective narrative. Write what the crew encountered and did.
 
-00:01:27.000 --> 00:01:34.000
+00:01:22.020 --> 00:01:28.500
+Attribute witness statements and avoid unsupported conclusions about responsibility.
+
+00:01:28.500 --> 00:01:35.500
 What process compares coded fields, times and narrative before approval?
 
-00:01:34.000 --> 00:01:50.000
-Quality review. Use the current local reporting platform and definitions. Legacy NFIRS and TEXFIRS references in older training material require checking against current agency instructions.
+00:01:35.500 --> 00:01:40.710
+Quality review. Use the current local reporting platform and definitions.
+
+00:01:40.710 --> 00:01:49.500
+Legacy NFIRS and TEXFIRS references in older training material require checking against current agency instructions.
 

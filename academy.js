@@ -16,7 +16,7 @@ function lesson(unit){
  v.preload='none'
  v.playsInline=true
  v.setAttribute('aria-label',unit.title+' silent case review')
- const src='media/'+unit.key+'.mp4'
+ const src='media/'+unit.key+'.mp4?v=natural2'
  v.src=src
  const link=make('a','Open video separately')
  link.href=src

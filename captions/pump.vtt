@@ -3,18 +3,33 @@ WEBVTT
 00:00:00.000 --> 00:00:05.000
 Which side receives water from a source?
 
-00:00:05.000 --> 00:00:15.000
-Intake. The intake supplies the pump. A changing intake reading may indicate a supply problem. Report unexpected trends promptly.
+00:00:05.000 --> 00:00:07.770
+Intake. The intake supplies the pump.
+
+00:00:07.770 --> 00:00:11.500
+A changing intake reading may indicate a supply problem.
+
+00:00:11.500 --> 00:00:15.000
+Report unexpected trends promptly.
 
 00:00:15.000 --> 00:00:21.000
 Why can pump discharge pressure exceed pressure at the nozzle?
 
-00:00:21.000 --> 00:00:32.000
-Discharge. Hose friction, appliances and elevation affect the pressure available at the nozzle. A pump gauge alone cannot verify nozzle flow.
+00:00:21.000 --> 00:00:27.680
+Discharge. Hose friction, appliances and elevation affect the pressure available at the nozzle.
 
-00:00:32.000 --> 00:00:44.000
-A worksheet specifies 50 psi nozzle pressure and 20 psi friction loss on level ground. No other losses. What is the sum?
+00:00:27.680 --> 00:00:32.000
+A pump gauge alone cannot verify nozzle flow.
 
-00:00:44.000 --> 00:00:54.000
-Theory example. The theoretical sum is 70 psi. This arithmetic example does not specify a setting for department apparatus.
+00:00:32.000 --> 00:00:38.830
+A worksheet specifies 50 psi nozzle pressure and 20 psi friction loss on level ground.
+
+00:00:38.830 --> 00:00:44.000
+No other losses. What is the sum?
+
+00:00:44.000 --> 00:00:47.630
+Theory example. The theoretical sum is 70 psi.
+
+00:00:47.630 --> 00:00:54.500
+This arithmetic example does not specify a setting for department apparatus.
 

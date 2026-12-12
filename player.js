@@ -64,6 +64,7 @@
       const tile=link('','lesson-'+c.key,'courseTile')
       const badge=passed.has(c.key)?'Knowledge passed':state?'Resume step '+(state.step+1):'Start course'
       tile.append(node('small','',c.label),node('h3','',c.title),node('span','',badge+' →'))
+      if(window.fieldFilms?.[c.key])tile.querySelector('small').append(' · FSRI film')
       grid.append(tile)
     }
     if(!matches.length)grid.append(node('p','','No matches. Try another topic or level.'))
@@ -168,10 +169,10 @@
   function video(c,box){
     const v=node('video')
     v.controls=true;v.playsInline=true;v.preload='metadata'
-    v.src='media/'+c.key+'.mp4?v=spoken1'
+    v.src='media/'+c.key+'.mp4?v=natural2'
     v.setAttribute('aria-label',c.title+' narrated review')
     const track=node('track')
-    track.kind='captions';track.label='English';track.srclang='en';track.src='captions/'+c.key+'.vtt'
+    track.kind='captions';track.label='English';track.srclang='en';track.src='captions/'+c.key+'.vtt?v=natural2'
     v.append(track)
     const note=node('p','smallNote','Synthetic narration · English captions available. Pause at each question to think through your answer.')
     const full=node('a','','Open video separately');full.href=v.src;full.target='_blank';full.rel='noopener'
@@ -185,7 +186,41 @@
     for(const [i,line] of courseTranscripts[c.key].entries()){
       transcript.append(node(i%2?'p':'strong','',line))
     }
-    box.append(v,note,full,toggle,transcript)
+    const films=window.fieldFilms?.[c.key]||[]
+    const lesson=node('div','academyVideo')
+    lesson.append(v,note,full,toggle,transcript)
+    if(!films.length){box.append(lesson);return}
+    const chooser=node('div','filmChooser'),panel=node('section','fieldPanel')
+    chooser.setAttribute('role','group')
+    chooser.setAttribute('aria-label','Choose a lesson video')
+    function switchVideo(index){
+      for(const [i,b] of [...chooser.children].entries())b.setAttribute('aria-pressed',String(i===index))
+      v.pause()
+      panel.replaceChildren()
+      lesson.hidden=index!==0
+      panel.hidden=index===0
+      if(!index)return
+      const film=films[index-1]
+      const frame=node('iframe','fieldPlayer')
+      frame.title='Fire Safety Research Institute · '+film.title
+      frame.referrerPolicy='strict-origin-when-cross-origin'
+      frame.allow='fullscreen; picture-in-picture'
+      frame.allowFullscreen=true
+      frame.src='https://player.vimeo.com/video/'+film.id+'?dnt=1&autoplay=0'
+      const source=node('a','','Open on the FSRI website ↗')
+      source.href=film.source;source.target='_blank';source.rel='noopener noreferrer'
+      panel.append(node('small','overline','Fire Safety Research Institute · '+film.duration),node('h3','',film.title),node('p','',film.watch),frame,source)
+      const check=node('div','filmCheck')
+      check.append(node('h3','','After watching'))
+      practiceQuestion(check,film.question,film.correct,[film.other],film.why)
+      panel.append(check)
+    }
+    chooser.append(btn('Academy review',()=>switchVideo(0)))
+    films.forEach((film,i)=>chooser.append(btn('FSRI film · '+film.title+' ('+film.duration+')',()=>switchVideo(i+1))))
+    lesson.append(node('p','smallNote','Optional films load from Vimeo only when selected. They illustrate research and do not authorize field operations.'))
+    box.append(chooser,lesson,panel)
+    switchVideo(0)
+
   }
   function cardPage(c,card,box){
     const p=node('div','reading')

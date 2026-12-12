@@ -80,3 +80,9 @@
 .drill input{width:20px;height:20px;flex:none}
 #simulation button[aria-pressed]{display:block;width:100%;text-align:left;white-space:normal}
 #simulation button[aria-pressed=true]{background:#ffe7a4;color:#132c46;outline:2px solid #926300}
+.filmChooser{display:flex;align-items:stretch;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.stage .filmChooser button{margin:0;width:auto;max-width:100%;font-size:15px;line-height:1.4;padding:10px 14px;white-space:normal;text-align:left;color:#163953;background:#f1f6fa;border:1px solid #b8cada;border-radius:7px}
+.stage .filmChooser button[aria-pressed=true]{color:white;background:#102c43;border-color:#102c43;box-shadow:inset 0 -4px #f0b844}
+.stage .fieldPanel{padding:0;border:0;background:none;box-shadow:none;margin:0}
+.fieldPlayer{display:block;background:#102030;border:none;width:100%;height:auto;aspect-ratio:16/9;margin:12px 0;border-radius:9px}
+.filmCheck{border-top:1px solid #d1dde6;margin-top:18px;padding-top:10px}

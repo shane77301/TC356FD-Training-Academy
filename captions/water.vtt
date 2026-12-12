@@ -1,20 +1,35 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:07.000
+00:00:00.000 --> 00:00:06.500
 What can slow a water shuttle even when multiple tankers are available?
 
-00:00:07.000 --> 00:00:15.000
-Fill site. A constrained fill site can create a queue. Include loading and waiting time in the cycle estimate.
+00:00:06.500 --> 00:00:09.980
+Fill site. A constrained fill site can create a queue.
 
-00:00:15.000 --> 00:00:21.000
+00:00:09.980 --> 00:00:14.500
+Include loading and waiting time in the cycle estimate.
+
+00:00:14.500 --> 00:00:20.000
 Which intervals belong in a complete shuttle cycle?
 
-00:00:21.000 --> 00:00:30.000
-Cycle time. Count filling, travel to the dump site, unloading, return travel and delays. Measure usable water delivered.
+00:00:20.000 --> 00:00:26.310
+Cycle time. Count filling, travel to the dump site, unloading, return travel and delays.
 
-00:00:30.000 --> 00:00:41.000
-A tanker delivers 1,500 gallons in a complete 15-minute cycle. What average does that represent?
+00:00:26.310 --> 00:00:29.000
+Measure usable water delivered.
 
-00:00:41.000 --> 00:00:52.000
-Average rate. Divide usable gallons by total minutes. The result is 100 gallons per minute on average. Actual delivery arrives in batches.
+00:00:29.000 --> 00:00:34.470
+A tanker delivers 1,500 gallons in a complete 15-minute cycle.
+
+00:00:34.470 --> 00:00:39.000
+What average does that represent?
+
+00:00:39.000 --> 00:00:42.850
+Average rate. Divide usable gallons by total minutes.
+
+00:00:42.850 --> 00:00:46.230
+The result is 100 gallons per minute on average.
+
+00:00:46.230 --> 00:00:49.500
+Actual delivery arrives in batches.
 

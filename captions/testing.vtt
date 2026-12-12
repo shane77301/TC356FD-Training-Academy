@@ -1,38 +1,59 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:06.000
+00:00:00.000 --> 00:00:06.500
 What distinguishes otherwise identical lengths on a test report?
 
-00:00:06.000 --> 00:00:18.000
-Unique hose identifier. Preserve traceability through cleaning, repairs and movement between apparatus. An apparatus number alone cannot follow a moved section.
+00:00:06.500 --> 00:00:13.670
+Unique hose identifier. Preserve traceability through cleaning, repairs and movement between apparatus.
 
-00:00:18.000 --> 00:00:25.000
+00:00:13.670 --> 00:00:18.500
+An apparatus number alone cannot follow a moved section.
+
+00:00:18.500 --> 00:00:26.000
 What reference helps a qualified tester establish the authorized test conditions?
 
-00:00:25.000 --> 00:00:36.000
-Service test rating. Consult current department standards and manufacturer instructions. Never infer a test limit from normal operating pressure or appearance.
+00:00:26.000 --> 00:00:32.040
+Service test rating. Consult current department standards and manufacturer instructions.
 
-00:00:36.000 --> 00:00:43.000
+00:00:32.040 --> 00:00:37.500
+Never infer a test limit from normal operating pressure or appearance.
+
+00:00:37.500 --> 00:00:44.500
 What examination can reveal distortion that prevents a secure connection?
 
-00:00:43.000 --> 00:00:54.000
-Coupling inspection. Use a depressurized assembly and approved inspection process. A missing gasket or damaged connection needs correction before testing.
+00:00:44.500 --> 00:00:50.130
+Coupling inspection. Use a depressurized assembly and approved inspection process.
 
-00:00:54.000 --> 00:01:01.000
+00:00:50.130 --> 00:00:56.000
+A missing gasket or damaged connection needs correction before testing.
+
+00:00:56.000 --> 00:01:02.000
 What keeps bystanders away from a pressurized test layout?
 
-00:01:01.000 --> 00:01:13.000
-Exclusion area. Stored energy can move fittings or hose unexpectedly. Respect barriers and approach only when the responsible operator confirms a safe state.
+00:01:02.000 --> 00:01:07.250
+Exclusion area. Stored energy can move fittings or hose unexpectedly.
 
-00:01:13.000 --> 00:01:22.000
-A reference mark shifts relative to an end fitting during an authorized test. What defect is suspected?
+00:01:07.250 --> 00:01:14.000
+Respect barriers and approach only when the responsible operator confirms a safe state.
 
-00:01:22.000 --> 00:01:33.000
-Coupling slippage. Follow the test leader’s shutdown process and keep clear. Identify the affected section for qualified evaluation before reuse.
+00:01:14.000 --> 00:01:19.040
+A reference mark shifts relative to an end fitting during an authorized test.
 
-00:01:33.000 --> 00:01:41.000
+00:01:19.040 --> 00:01:23.000
+What defect is suspected?
+
+00:01:23.000 --> 00:01:28.250
+Coupling slippage. Follow the test leader’s shutdown process and keep clear.
+
+00:01:28.250 --> 00:01:34.000
+Identify the affected section for qualified evaluation before reuse.
+
+00:01:34.000 --> 00:01:42.000
 Which record field distinguishes a retained section from one quarantined for repair?
 
-00:01:41.000 --> 00:01:53.000
-Disposition. Record the date, responsible person, test result and restrictions. Segregate failed items so the next crew cannot accidentally load them.
+00:01:42.000 --> 00:01:47.920
+Disposition. Record the date, responsible person, test result and restrictions.
+
+00:01:47.920 --> 00:01:53.500
+Segregate failed items so the next crew cannot accidentally load them.
 
