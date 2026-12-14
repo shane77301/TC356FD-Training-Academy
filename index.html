@@ -5,7 +5,44 @@ section{margin:14px auto;background:white;padding:18px;border-radius:14px;max-wi
 h2{font-size:20px;margin:0 0 12px}button,input{font:inherit;width:100%;padding:12px;border:1px solid #9aaeba;border-radius:8px;margin:4px 0 12px}
 button{background:#10263b;color:white;cursor:pointer;font-weight:bold}#registerToggle{background:#efc66a;color:#10263b}#reset{background:white;color:#10263b}
 p{overflow-wrap:anywhere}#authstatus{font-weight:bold;color:#813b08}label{display:block}
-</style><header><img id="departmentLogo" src="icon-192.png" alt=""><h1>TC356 Training Academy</h1></header><section id="account"><h2>Member access</h2><button id="registerToggle" type="button">Register New Member</button><form id="register" hidden><h2>New member registration</h2><p>Use your own email. Department approval is required before training opens.</p><label>First name<input id="first" required></label><label>Last name<input id="last" required></label><label>Date of birth<input id="dob" type="date" required></label><label>Unit #<input id="unit" required></label><label>Email<input id="regemail" type="email" required></label><label>Username<input id="username" readonly></label><label>Create password (12 characters minimum)<input id="regpass" type="password" minlength="12" required></label><label>Confirm password<input id="confirm" type="password" required></label><button>Submit registration</button></form><form id="login"><label>Email <input id="email" type="email" required autocomplete="username"></label><label>Password <input id="password" type="password" required autocomplete="current-password"></label><button>Sign in</button></form><button id="reset" type="button">Create / reset password</button><form id="newpass" hidden><label>New password <input id="newpassword" type="password" minlength="12" required autocomplete="new-password"></label><button>Save new password</button></form><p id="authstatus" role="status"></p><div id="memberpanel"></div></section><script>
+/* Department shield palette, limited to the masthead. */
+header {
+  font-family: Georgia, "Times New Roman", serif;
+  font-variant-numeric: lining-nums;
+  background: radial-gradient(ellipse at 42% 50%, #0b304a, #001b30 64%, #001222);
+  border-bottom: 3px solid #efbc43;
+  box-shadow: inset 0 -4px #ec001e, inset 0 -5px #ffe184;
+}
+header .unitNumber {font-family:"Times New Roman", "Liberation Serif", Times, serif;vertical-align:baseline}
+header p {color:#ffe6a0;line-height:1.5;letter-spacing:.14em}
+header h1 {
+  font-size:clamp(26px,3.75vw,54px);
+  font-weight:700;
+  letter-spacing:.025em;
+  color:#ffd456;
+  text-wrap:balance;
+  filter:drop-shadow(0 1px 0 #8b4c08) drop-shadow(0 2px 2px #000);
+}
+@supports (background-clip:text) or (-webkit-background-clip:text) {
+  header h1 {
+    background:linear-gradient(#eab035 5%,#fff2a9 27%,#ffcf46 53%,#efab20 72%,#ffe59a 90%);
+    background-size:100% 1.15em;
+    background-clip:text;
+    -webkit-background-clip:text;
+    color:transparent;
+  }
+}
+header .departmentName {color:#ffda78;font-weight:700;font-size:clamp(17px,1.6vw,22px);letter-spacing:.035em}
+@media (max-width:760px) {
+  header h1 {font-size:clamp(22px,5.95vw,32px)}
+  header .departmentName {font-size:clamp(15px,4vw,18px)}
+}
+@media print, (forced-colors:active) {
+  header h1 {background:none;color:CanvasText;filter:none}
+}
+header p{margin:0 0 8px}header h1{line-height:1.15}
+@media(max-width:600px){header #departmentLogo{max-width:104px}header p{letter-spacing:.05em;font-size:12px!important}header{padding:12px 8px 16px}}
+</style><header><p style="font-size:14px;margin:0">Volunteer by choice. Professional by standard.</p><img id="departmentLogo" src="tc356-shield.png" alt="Trinity County 356 Fire Department" style="width:150px;height:auto;display:block;margin:auto;border-radius:8px"><h1>TC<span class="unitNumber">356</span> TRAINING ACADEMY</h1><div class="departmentName">Trinity County <span class="unitNumber">356</span> Fire Department</div></header><section id="account"><h2>Member access</h2><button id="registerToggle" type="button">Register New Member</button><form id="register" hidden><h2>New member registration</h2><p>Use your own email. Department approval is required before training opens.</p><label>First name<input id="first" required></label><label>Last name<input id="last" required></label><label>Date of birth<input id="dob" type="date" required></label><label>Unit #<input id="unit" required></label><label>Email<input id="regemail" type="email" required></label><label>Username<input id="username" readonly></label><label>Create password (12 characters minimum)<input id="regpass" type="password" minlength="12" required></label><label>Confirm password<input id="confirm" type="password" required></label><button>Submit registration</button></form><form id="login"><label>Email <input id="email" type="email" required autocomplete="username"></label><label>Password <input id="password" type="password" required autocomplete="current-password"></label><button>Sign in</button></form><button id="reset" type="button">Create / reset password</button><form id="newpass" hidden><label>New password <input id="newpassword" type="password" minlength="12" required autocomplete="new-password"></label><button>Save new password</button></form><p id="authstatus" role="status"></p><div id="memberpanel"></div></section><script>
 function chooseRegistration(){
  const open=location.hash==='#register'
  document.getElementById('register').hidden=!open
