@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TC356 · SOP/SOG Library</title>
+<style>
+body{margin:auto;max-width:780px;background:#eef2f5;color:#10263b;font:17px/1.55 system-ui;padding:16px;overflow-wrap:anywhere}
+a{color:#15547a;font-weight:650}h1,h2{line-height:1.2}input,article,main>a{box-sizing:border-box;padding:16px;border-radius:10px;background:white;width:100%;display:block;margin:10px 0}
+input{font:inherit;border:1px solid #748699}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{padding:6px;border:1px solid #bccbd5;white-space:pre-line;text-align:left}th{background:#153854;color:white}
+article p{white-space:pre-line}article a{display:block;margin:12px 0}nav{display:flex;flex-wrap:wrap;gap:15px}
+</style>
+<nav><a id="back" href="./#academyCurriculum">← Courses</a><a href="manual.html">All procedures</a></nav>
+<h1>TC356 SOP/SOG Library</h1>
+<label>Search by number, title or text<input type="search" id="query" placeholder="Try 112 or command"></label>
+<main></main>
+<script src="sops.js?v=2"></script>
+<script>
+const main=document.querySelector('main'),input=document.querySelector('input')
+const params=new URLSearchParams(location.search),from=params.get('from')
+if(departmentSops.some(s=>s.courses.includes(from))){
+ const back=document.querySelector('#back')
+ back.href='./#sop-'+from
+ back.textContent='← Return to lesson'
+}
+function add(parent,tag,text){
+ const el=document.createElement(tag)
+ if(text)el.textContent=text
+ parent.append(el)
+ return el
+}
+function render(){
+ main.replaceChildren()
+ const term=input.value.trim().toLowerCase()
+ const selected=departmentSops.find(s=>location.hash==='#'+s.id)
+ if(selected&&!term){
+  const article=add(main,'article')
+  add(article,'h2',selected.source+' · '+selected.title)
+  for(const part of selected.body)renderProcedurePart(article,part)
+  add(article,'h3','Related lessons')
+  for(const key of selected.courses)add(article,'a',key==='ics'?'ICS':key[0].toUpperCase()+key.slice(1)).href='./#sop-'+key
+  const end=document.querySelector('#back').cloneNode(true);end.removeAttribute('id');article.append(end)
+ }else{
+  for(const s of departmentSops){
+   if(![s.source,s.title,...s.body.flat(2)].join(' ').toLowerCase().includes(term))continue
+   const a=add(main,'a',s.source+' · '+s.title)
+   a.href='#'+s.id
+   a.onclick=()=>{input.value='';if(location.hash===a.hash)render()}
+  }
+  if(!main.children.length)add(main,'p','No matching procedure. Try a number from 105 to 128.')
+ }
+}
+input.oninput=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);render()}
+window.onhashchange=()=>{input.value='';render();scrollTo(0,0)}
+render()
+</script></html>

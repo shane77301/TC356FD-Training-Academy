@@ -22,6 +22,9 @@
   nav.setAttribute('aria-label','Academy')
   const routes=[['academyCurriculum','Courses'],['memberpanel','Sign in / dashboard'],['requiredTraining','External courses'],['practiceReview','Exam prep'],['guide','References']]
   for(const [id,text] of routes)nav.append(link(text,id))
+  const manual=node('a','','SOP/SOG Library')
+  manual.href='manual.html'
+  nav.append(manual)
   top.replaceChildren(nav)
   top.className='schoolMenu'
   const home=node('div','courseHome'),player=node('div','classroom'),references=node('section','referenceDesk')
@@ -35,7 +38,7 @@
     const title=source.querySelector('summary').textContent.trim().replace(/^(FF|Firefighter) II? · /,'')
     const cards=studyCards.filter(c=>c.key===key)
     const sops=departmentSops.filter(sop=>sop.courses.includes(key))
-    const sopSearch=sops.map(sop=>[sop.source,sop.title,...sop.points].join(' ')).join(' ')
+    const sopSearch=sops.map(sop=>[sop.source,sop.title,sop.prompt].join(' ')).join(' ')
     return {key,title,source,cards,level,label,sops,unit:units.find(u=>u.key===key),search:(title+' '+source.textContent+' '+sopSearch).toLowerCase()}
   }))
   const deck=new Map(courses.map(c=>[c.key,c]))
@@ -303,13 +306,21 @@
   function departmentProcedures(c,box){
     box.append(node('p','smallNote','Review these TC356 procedures before the practical. Use the current department-issued manual and instructor direction for field application.'))
     for(const sop of c.sops){
-      const section=node('section')
-      const points=node('ul')
-      for(const point of sop.points)points.append(node('li','',point))
+      const section=node('section','procedure')
+      const open=node('a','','Read full '+sop.source)
+      open.href='manual.html?from='+c.key+'#'+sop.id
+      const details=node('details')
+      details.append(node('summary','','Department requirements'))
+      for(const i of sop.points)renderProcedurePart(details,sop.body[i])
       const check=node('details')
       check.append(node('summary','','Check your answer'),node('p','',sop.answer))
-      section.append(node('h3','',sop.title),node('p','smallNote',sop.source),points,node('p','situation',sop.prompt),check)
+      section.append(node('h3','',sop.source+' · '+sop.title),open,details,node('p','situation',sop.prompt),check)
       box.append(section)
+    }
+    for(const example of departmentScenarios.filter(e=>e.courses.includes(c.key))){
+      const check=node('details')
+      check.append(node('summary','','Discuss the scenario'),node('p','',example.answer))
+      box.append(node('p','situation',example.prompt),check)
     }
   }
   function build(c){
@@ -409,6 +420,13 @@
     const title=node('h2','',step.label)
     title.tabIndex=-1
     stage.replaceChildren(node('small','overline','STEP '+(current+1)+' OF '+c.steps.length),title)
+    if(c.sops.length && step.anchor!=='sop-'+c.key){
+      const notice=node('aside','localRules')
+      notice.append(link('Review TC356 requirements before practice','sop-'+c.key))
+      if(c.sops.some(s=>[114,119,125,127].includes(s.id)))
+        notice.append(node('p','','SOP 114 · Recruits currently in recruit training must not mask up under any circumstances. Respiratory protection course completion is required before mask-up. Verify eligibility with your instructor.'))
+      stage.append(notice)
+    }
     step.run(stage)
     const progress=node('progress')
     progress.max=c.steps.length;progress.value=current+1;progress.setAttribute('aria-label','Position in this course')
