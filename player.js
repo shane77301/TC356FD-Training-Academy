@@ -420,6 +420,13 @@
     const title=node('h2','',step.label)
     title.tabIndex=-1
     stage.replaceChildren(node('small','overline','STEP '+(current+1)+' OF '+c.steps.length),title)
+    if(c.key==='hazmat'){
+      const online=node('details','localRules')
+      online.open=current===0
+      online.append(node('summary','','HCFMO online training and signup'))
+      for(const part of $('hazmatOnline').children)online.append(part.cloneNode(true))
+      stage.append(online)
+    }
     if(c.sops.length && step.anchor!=='sop-'+c.key){
       const notice=node('aside','localRules')
       notice.append(link('Review TC356 requirements before practice','sop-'+c.key))
