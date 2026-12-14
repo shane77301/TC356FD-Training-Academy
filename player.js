@@ -34,7 +34,9 @@
     const source=$('lesson-'+key)
     const title=source.querySelector('summary').textContent.trim().replace(/^(FF|Firefighter) II? · /,'')
     const cards=studyCards.filter(c=>c.key===key)
-    return {key,title,source,cards,level,label,unit:units.find(u=>u.key===key),search:(title+' '+source.textContent).toLowerCase()}
+    const sops=departmentSops.filter(sop=>sop.courses.includes(key))
+    const sopSearch=sops.map(sop=>[sop.source,sop.title,...sop.points].join(' ')).join(' ')
+    return {key,title,source,cards,level,label,sops,unit:units.find(u=>u.key===key),search:(title+' '+source.textContent+' '+sopSearch).toLowerCase()}
   }))
   const deck=new Map(courses.map(c=>[c.key,c]))
   const title=node('h2','','Course library'),filters=node('div','courseFilters'),grid=node('div','courseGrid')
@@ -298,6 +300,18 @@
       if(aside)box.append(aside.cloneNode(true))
     })
   }
+  function departmentProcedures(c,box){
+    box.append(node('p','smallNote','Review these TC356 procedures before the practical. Use the current department-issued manual and instructor direction for field application.'))
+    for(const sop of c.sops){
+      const section=node('section')
+      const points=node('ul')
+      for(const point of sop.points)points.append(node('li','',point))
+      const check=node('details')
+      check.append(node('summary','','Check your answer'),node('p','',sop.answer))
+      section.append(node('h3','',sop.title),node('p','smallNote',sop.source),points,node('p','situation',sop.prompt),check)
+      box.append(section)
+    }
+  }
   function build(c){
     const steps=[]
     const add=(label,run,anchor)=>steps.push({label,run,anchor})
@@ -340,6 +354,7 @@
       }
       next()
     })
+    if(c.sops.length)add('TC356 department procedures',box=>departmentProcedures(c,box),'sop-'+c.key)
     add('Practical and exam',box=>{
       box.append(node('h3','','Supervised training'))
       const tasks=c.source.querySelector(':scope > ul')
@@ -413,14 +428,20 @@
     sheet.replaceChildren(stage,foot)
     body.replaceChildren(rail,sheet)
     player.append(bar,body)
-    save(c.key,{step:current});save('recent',c.key)
+    save(c.key,{step:current,sopStep:c.sops.length>0});save('recent',c.key)
     const route=step.anchor||'lesson-'+c.key
     if(location.hash!=='#'+route)history.replaceState(null,'','#'+route)
     if(scroll){player.scrollIntoView({block:'start'});title.focus({preventScroll:true})}
   }
+  function resumeStep(c){
+    const state=read(c.key)
+    if(c.sops.length&&!state?.sopStep&&state?.step===c.steps.length-2)return state.step+1
+    return state?.step||0
+  }
   function route(){
     const id=location.hash.slice(1)
     let c=deck.get(id.replace(/^lesson-/,''))
+    if(id.startsWith('sop-'))c=deck.get(id.slice(4))
     if(id.startsWith('study-'))c=deck.get(studyCards.find(x=>x.anchor===id)?.key)
     const login=['account','memberpanel','login','register'].includes(id)||id.includes('access_token=')||id.includes('type=recovery')||id.startsWith('exam-')
     const tab=login?'memberpanel':['practiceReview','guide','requiredTraining'].includes(id)?id:'academyCurriculum'
@@ -438,7 +459,7 @@
       else c.source.ontoggle?.()
       c.steps??=build(c)
       const at=c.steps.findIndex(x=>x.anchor===id)
-      show(at>=0?at:(read(c.key)?.step||0))
+      show(at>=0?at:resumeStep(c))
     }else{
       fill()
       if(id&&!id.includes('access_token='))top.scrollIntoView()
@@ -449,7 +470,7 @@
     nav.children[1].textContent=id?"Member dashboard":"Sign in / dashboard"
     if(changed)window.resetSimulation?.()
     member=id;passed=new Set(grades)
-    if(active&&changed&&!location.hash.startsWith("#study-"))show(read(active.key)?.step||0,false)
+    if(active&&changed&&!/^#(?:study|sop)-/.test(location.hash))show(resumeStep(active),false)
     fill()
   }
   window.academyNavigate=id=>{if(location.hash==='#'+id)route();else location.hash=id}
