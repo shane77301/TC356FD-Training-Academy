@@ -87,6 +87,7 @@ async function openAcademy(hex,id){
  const {data:{user}}=await db.auth.getUser()
  if(user?.id!==id)return location.reload()
  window.memberClient=db
+ window.tcPracticeUser=id
  window.memberFile=read
  window.referencePDF=urls['TC356-training-sources.pdf']
  if(!manual&&['#login','#register'].includes(location.hash))history.replaceState(null,'','./#memberpanel')
