@@ -12,7 +12,7 @@ with sync_playwright() as p:
  errors=[]
  t.on('pageerror',lambda e:errors.append(str(e)[:120]))
  t.on('console',lambda m:errors.append(m.text[:100]) if m.type=='error' else None)
- for role,w in [('admin',390),('admin',1280)]:
+ for role,w in [('admin',390),('admin',768),('admin',1280)]:
   t.set_viewport_size(dict(width=w,height=844))
   active=True
   mock="""export function createClient(){
@@ -46,3 +46,4 @@ with sync_playwright() as p:
      if(!document.querySelector('.stage h2')||document.documentElement.scrollWidth>innerWidth)result.push([key,i])
     }return result}""",key))
   print(role,len(keys),total,overflow[:16],len(errors),errors[:5],flush=True)
+  assert not errors and not overflow

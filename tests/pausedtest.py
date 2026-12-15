@@ -52,7 +52,7 @@ with sync_playwright() as p:
   t.goto(url+'manual.html?from=radio#106',wait_until='domcontentloaded')
   t.locator('article h2').wait_for()
   assert 'Related lessons' not in t.locator('body').inner_text()
-  for i in range(105,129):
+  for i in range(105,134):
    t.evaluate('i=>location.hash=i',i)
    t.wait_for_function('i=>document.querySelector("article h2")?.textContent.includes(i)',arg=str(i))
   print('checked',role,errors[:3])

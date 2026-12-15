@@ -20,7 +20,7 @@ elif mode=='pack':
  for f in src.rglob('*'):
   if not f.is_file():continue
   name=f.relative_to(src).as_posix()
-  if f.suffix not in ['.js','.html','.pdf','.mp4','.vtt'] or name=='sw.js':continue
+  if f.suffix not in ['.js','.html','.pdf','.mp4','.vtt','.jpg','.docx'] or name=='sw.js':continue
   dest=vault/(name+'.bin')
   dest.parent.mkdir(parents=True,exist_ok=True)
   content=f.read_bytes()
