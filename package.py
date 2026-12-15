@@ -2,15 +2,16 @@
 from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import os,sys
-mode,keyfile,folder=sys.argv[1:]
+mode,keyfile,folder=sys.argv[1:4]
 cipher=AESGCM(bytes.fromhex(Path(keyfile).read_text().strip()))
 src=Path(folder).resolve()
 root=Path(__file__).resolve().parent
 assert root!=src and root not in src.parents
-vault=root/'locked'
+vault=root/('classroom' if sys.argv[4:]==['classroom'] else 'locked')
 if mode=='unpack':
  for f in vault.rglob('*.bin'):
   name=f.relative_to(vault).as_posix()[:-4]
+  if f.read_bytes()==b'Unavailable\n':continue
   target=src/name
   target.parent.mkdir(parents=True,exist_ok=True)
   b=f.read_bytes()

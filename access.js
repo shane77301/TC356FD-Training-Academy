@@ -1,3 +1,4 @@
+const projector=new URLSearchParams(location.search).get('instructor')==='1'&&!location.pathname.includes('manual')
 
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
 const db=createClient('https://wnopuxyhqyhbaltysxbp.supabase.co','sb_publishable_gUuWwCbxD_DOAOE9Fi5ISQ_3ZuVOoS4');const el=id=>document.getElementById(id), status=t=>el('authstatus').textContent=t;let me;const logo=el('departmentLogo');
@@ -51,7 +52,8 @@ async function dashboard(){const {data:{user}}=await db.auth.getUser();const pan
  }
 }
 if(!m||!m.active){status('Account awaiting department approval.');const retry=document.createElement('button');retry.textContent='Check approval';retry.onclick=()=>location.reload();panel.append(retry);return}
- const {data:key,error:issue}=await db.rpc('academy_material_key')
+ const {data:key,error:issue}=await db.rpc(projector?'station_material_key':'academy_material_key')
+ if(projector&&(issue||!key))return location.replace('./#memberpanel');
  if(issue||!key)return status('Unable to verify access. Reload to try again.')
  await unlock(key,user.id)
 }
@@ -68,7 +70,7 @@ async function openAcademy(hex,id){
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(hex.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt'])
  const decode=new TextDecoder()
  async function read(path){
-   const response=await fetch('locked/'+path+'.bin')
+   const response=await fetch((projector?'classroom/':'locked/')+path+'.bin')
    if(!response.ok)throw Error('Material unavailable')
    const bytes=new Uint8Array(await response.arrayBuffer())
    return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:new TextEncoder().encode(path)},key,bytes.slice(12))
@@ -104,7 +106,7 @@ async function openAcademy(hex,id){
    if(busy||document.hidden)return
    busy=true
    try{
-     const {data}=await db.rpc('academy_material_key')
+     const {data}=await db.rpc(projector?'station_material_key':'academy_material_key')
      if(data!==hex)window.lockAcademy()
    }catch{window.lockAcademy()}finally{busy=false}
  }
