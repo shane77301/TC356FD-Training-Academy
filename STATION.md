@@ -134,3 +134,15 @@ The [certification manual linked by SFFMA](https://www.sffmatx.org/s/2025_03_Man
 | 18A and 18B | SOP 114 clearance, four respiratory settings, PPE care, readiness, replacement versus recharging and rescue considerations |
 
 The digital lesson placements split duplicated safety and live-fire station lists by subject. Printed binder indices remain historical references. Ground cover is introduced in 15A and evaluated through section 17. The staff Safety evidence limits export flags 13 objectives including voltage-specific guidance, live-fire flow requirements, disputed sheet identifiers and limits of related evidence. The four existing holds remain. Section 15 flags for 15-I.03 through 15-I.06 are conservative planning controls. No new credit, grades or practical approvals were issued. The new self-checks are formative. The graded bank, prerecorded narration and printed manuals have not been revised in this pass.
+
+## Hose, streams and water supply review
+
+Six online lessons now group 62 structural objectives by task. The staff and member lesson lists agree. The original binder index is retained. Section quiz boundaries, scores and prior completions are unchanged. The chapter assignments in the digital matrix take precedence over earlier lesson placement reports for this revision.
+
+| Lessons | Corrections |
+|---|---|
+| 04A and 04B | Separate equipment identification, loading and care from deployment, replacement and service testing. Distinguish a hand lay from a bed load. Apply SOP 122 to long supply lays. |
+| 06A and 06B | Separate nozzle demonstrations and stream behavior from foam generation and calculations. Explicitly require supervised demonstrations in 06A even without a standalone numbered instructional sheet. |
+| 10A and 10B | Move pressure measurements into 10A and rural supply into 10B. Flag 10-I.12 for observed instrument use. Distinguish direct tanker supply from shuttle responsibilities under SOPs 122 and 123. |
+
+The 16 instructional references in these sections have one primary lesson placement each. Water Source I-1 is assessed under section 10 and supports 04-I.16. Instructor observations must document actual performance. The 14A evidence reminder points to the 14B evaluation. New calculations use hypothetical figures and grant no credit. The staff Safety evidence limits report includes seven additional review notes. Product ratings, water-main recommendations, actual apparatus inventories and local test plans require verified references. No official credit, graded item, printed manual or prerecorded video was changed.

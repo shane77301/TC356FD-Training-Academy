@@ -66,3 +66,24 @@ for(const id of ['15-I.03','15-I.04','15-I.05','15-I.06']){
  assert(row?.includes('Requires supervised practical training')&&row.includes('Requires live-fire training'),id)
 }
 assert.equal(lines(staff+'/records.js','utf8'),lines(member+'/records.js','utf8'))
+const ids=recruitLessons.flatMap(l=>l.ids)
+assert.equal(ids.length,318)
+assert.equal(new Set(ids).size,318)
+const byCode=Object.fromEntries(recruitLessons.map(l=>[l.code,l]))
+for(const [code,expected] of Object.entries({
+ '04A':['04-I.09','04-I.15','04-I.21'],
+ '04B':['04-I.03','04-I.13','04-II.02'],
+ '06A':['06-I.12','06-I.14','06-I.17'],
+ '06B':['06-II.01','06-II.08'],
+ '10A':['10-I.03','10-I.09','10-I.12'],
+ '10B':['10-I.04','10-I.05','10-I.07']
+})){
+ const l=byCode[code],staffLesson=master.lessons.find(x=>x.code===code)
+ assert(expected.every(id=>l.ids.includes(id)))
+ assert.deepEqual(l.ids,staffLesson.ids)
+ assert.deepEqual(l.skills,staffLesson.skills)
+}
+const waterSkills=['04A','04B','06A','06B','10A','10B'].flatMap(k=>byCode[k].skills)
+assert.equal(waterSkills.length,16)
+assert.equal(new Set(waterSkills).size,16)
+assert(master.objectives.find(o=>o.id==='10-I.12').practical)

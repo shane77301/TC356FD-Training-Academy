@@ -36,7 +36,23 @@ files['Section quiz inventory']=export([dict(Section=str(i).zfill(2),Lessons=f'{
 pages={i:(R/(str(i)+'.txt')).read_text().split('\f')for i in [1,3,4]}
 sections=d['lessons']
 # Preserve original Binder metadata. The online placement is task-specific.
+# Route each objective to the lesson that actually teaches its task.
+first_lesson={
+ '04':{f'04-I.{i:02}' for i in [1,2,4,6,7,8,9,15,17,18,19,20,21]},
+ '06':{f'06-I.{i:02}' for i in range(1,18)},
+ '10':{f'10-I.{i:02}' for i in [1,2,3,8,9,10,11,12,13,14]}
+}
+for prefix,ids in first_lesson.items():
+ pair=sorted((l for l in sections if l['code'].startswith(prefix)),key=lambda l:l['code'])
+ original=sorted(i for l in pair for i in l['ids'])
+ assert len(original)==len(set(original)) and ids<=set(original)
+ pair[0]['ids']=sorted(ids)
+ pair[1]['ids']=sorted(set(original)-ids)
 placements={
+ '04A':['3-44','3-50','3-60','3-63','3-66'],
+ '04B':['3-46','3-48','3-53','3-55','3-58','4-7'],
+ '10A':['3-238','3-241'],
+ '10B':['3-244'],
  '16A':['3-180','3-184','3-186'],
  '16B':['3-171','3-173','3-175','3-177','3-182'],
  '15A':['3-105','3-107','3-109','3-111','3-113','3-115'],
@@ -46,6 +62,13 @@ for l in sections:
  if l['code'] in placements:l['skills']=placements[l['code']]
 assert {s['Key']for s in d['sheets']}-{k for l in sections for k in l['skills']}=={'3-117'}
 limits={
+ '04-I.14':'Loading the bed alone does not demonstrate all hand lays. Compare Water Source I-2 and observe the lays.',
+ '04-I.16':'Water Source I-1 is evaluated in section 10. Cross-reference the actual observed connections.',
+ '06-I.12':'Identify four special stream nozzles and demonstrate two applications each under supervision.',
+ '06-I.14':'Observe solid, fog and broken streams. Foam setup does not substitute.',
+ '06-I.15':'Require a labeled water-path diagram for each fog nozzle type.',
+ '10-I.12':'Observe pitot instrument use and retain multiple pressure readings. A worksheet alone is insufficient.',
+ '10-I.13':'Confirm recommended pipe sizes by occupancy against the adopted reference. Do not assume local main sizes.',
  '15-I.01':'Confirm governing edition, prerequisites and minimum flow per line with coordinator before exercise.',
  '15-I.02':'Document each required scenario and role. Elevation alone cannot prove room count. Resolve I-7 numbering.',
  '15-II.09':'Interior command and coordination. Confirm sheet by task and JPR before release.',
@@ -59,6 +82,8 @@ limits={
 for i in range(3,7):limits[f'15-I.{i:02}']='Require separate evidence within the planned live-fire program. Do not infer performance from another station.'
 
 study=[];matrix=[]
+for obj in d['objectives']:
+ if obj['id']=='10-I.12':obj['practical']=True
 primary={o['id']:o for o in d['objectives'] if not o['id'].startswith('HM')}
 assert len(primary)==318 and len(notes)==109
 for l in sections:
@@ -101,7 +126,7 @@ def add(o=None,s=None):
  external=bool(o and key.startswith('HM'))
  related=[s]if s else [v for v in d['sheets']if key in v['Objectives'].split(' | ')]
  modules=o['modules'] if o else [s['Module']]
- practical=bool(s or o['practical'] or related or key in ['15-I.03','15-I.04','15-I.05','15-I.06'])
+ practical=bool(s or key=='10-I.12' or o['practical'] or related or key in ['15-I.03','15-I.04','15-I.05','15-I.06'])
  live=bool(any(t['live'] for t in related) or (o and key in ['15-II.09','15-II.10','15-I.02','15-I.03','15-I.04','15-I.05','15-I.06']))
  concepts=[c for c in cards if key in c['ids']]
  items=[q['Item'] for q in reg if key in q['Objectives'].split()]

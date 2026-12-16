@@ -52,13 +52,23 @@ with sync_playwright() as p:
     assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),code
     assert root.locator('summary').filter(has_text='Action Training Systems').count()==1
     assert root.locator('.supervision').count()==1
-    if code=='01A' or section in ('02','15','16','18'):
+    if code=='01A' or section in ('02','04','06','10','15','16','18'):
      check=root.locator('.tcSafety')
      assert check.count()==1
      check.locator('summary').first.click()
      assert len(check.locator('details p').first.inner_text())>75
      assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
     if code=='16B':assert check.locator('ol li').count()==16
+    if section in ('04','06','10'):
+     assert 'Supervised hands-on' in root.locator('.supervision').inner_text()
+    if code in ('06B','10A','10B'):
+     field=check.locator('input')
+     field.fill('999')
+     check.get_by_text('Check calculation').click()
+     assert 'try again' in check.locator('[role=status]').inner_text()
+     field.fill({'06B':'24','10A':'27','10B':'120'}[code])
+     check.get_by_text('Check calculation').click()
+     assert 'Correct.' in check.locator('[role=status]').inner_text()
     if section=='16':
      skills=root.locator('.supervision li').all_text_contents()
      assert any('Mayday' in x for x in skills)==(suffix=='B')
