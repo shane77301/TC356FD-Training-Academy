@@ -39,6 +39,7 @@ with sync_playwright() as p:
     root.locator('button').filter(has_text=code+' •').first.click()
     t.wait_for_function("document.querySelector('.learn img')?.naturalWidth>400")
     assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),code
+    assert root.locator('summary').filter(has_text='Action Training Systems').count()==1
     videos=root.locator('video')
     for j in range(videos.count()):
      video=videos.nth(j)
@@ -50,7 +51,7 @@ with sync_playwright() as p:
      t.wait_for_function("i=>{const v=document.querySelectorAll('.learn video')[i];return v.currentTime>0 && v.textTracks[0].cues?.length>0}",arg=j)
      video.evaluate('v=>v.pause()')
      viewed.add(title)
-    root.locator('textarea').fill('Synthetic class response')
+    root.locator('form textarea').fill('Synthetic class response')
     root.locator('input[type=checkbox]').check()
     root.get_by_text('Record lesson completion').click()
    root.get_by_text('Start section quiz').click()

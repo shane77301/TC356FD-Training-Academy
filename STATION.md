@@ -80,3 +80,9 @@ Local Chromium tests use synthetic roles and data. Run the scripts in tests from
 ## Supplemental video review
 
 Within instructor References, open YouTube demonstrations. The supplied playlist is available for preview on request. Choose a lesson, enter the reviewed clip URL and an observation question, and confirm the content review. Publish only clips appropriate for independent viewing. The assignment appears in both lesson views after refresh. Unpublish to remove an assignment while retaining its history. Instructor and administrator roles can publish. No viewing event grants credit. Network access to the supplied playlist was unavailable during development, so individual clips were not reviewed or preassigned.
+
+### Action Training Systems supplements
+
+The [publisher sample directory](https://action-training.com/firefighter-video-samples/) supplies 54 publisher-hosted clips linked by topic across all 42 lessons. These include the 23 Firefighting Basics I and 10 Basics II samples. No video files were copied or subscription services added. The player loads a clip only on request. If the publisher changes its playback links, use the sample directory and rebuild the private index with tools/publisher.py. The external player contacts the publisher’s video host. The reflection box is for discussion. It is separate from saved lesson responses.
+
+All 54 source URLs returned HTTP 200 video/mp4 and MP4 file signatures during range checks. Topic placement was based on publisher titles. Full playback, captions, instructional accuracy and equivalence to the requested YouTube playlist were not verified. General safety and radio samples support section 17 and do not constitute a wildland demonstration. A qualified instructor should review clips for the intended group and confirm continued permission before classroom use.

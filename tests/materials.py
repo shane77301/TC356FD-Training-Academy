@@ -1,3 +1,4 @@
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 import sys
 url=sys.argv[1]
@@ -49,6 +50,12 @@ with sync_playwright() as p:
   t.wait_for_timeout(150)
   t.locator('.stepRail button').filter(has_text='02A').first.evaluate('e=>e.click()')
   t.wait_for_function("document.querySelector('.stage figure img')?.naturalWidth>400")
+  t.route('https://player.vimeo.com/**',lambda r:r.fulfill(body=Path('../source/media/entry.mp4').read_bytes(),content_type='video/mp4'))
+  t.locator('.stage summary').filter(has_text='Action Training Systems').click()
+  t.locator('.stage button').filter(has_text='Watch • Forcible Entry').click()
+  t.wait_for_function("document.querySelector('.stage video')?.readyState>=2")
+  t.locator('.stage button').filter(has_text='Compare with the lesson').click()
+  t.get_by_text('Record an observation before comparing.').wait_for()
   t.get_by_text('Practice page',exact=True).click()
   t.wait_for_timeout(200)
   assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
