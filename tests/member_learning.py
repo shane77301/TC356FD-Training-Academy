@@ -13,12 +13,12 @@ with sync_playwright() as p:
    const user={id:'mock',full_name:'Test',role:'ROLE',active:true,email:'mock@example.invalid'}
    const done=[],grades=[]
    function from(k){
-    let data=k==='members'?[user]:k==='tc356_study'?done:k==='tc356_quizzes'?grades:[]
+    let data=k==='members'?[user]:k==='tc356_study'?[...done]:k==='tc356_quizzes'?[...grades]:[]
     return {data,select(){return this},eq(){return this},neq(){return this},order(){return this},in(){return this},single(){return {data:grades.at(-1)}},maybeSingle(){return {data:user}}}
    }
    return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from,rpc:async(n,a)=>{
     if(n==='study_complete')done.push({lesson:a.p_lesson,reflection:a.p_reflection,completed:new Date()})
-    if(n==='begin_section'){grades.push({section:a.p_section,attempt:1,id:a.p_section,questions:[{id:'1',choices:['Example A','Example B'],prompt:'Example prompt',module:'hose'}]});return {data:a.p_section}}
+    if(n==='begin_section'){grades.push({section:a.p_section,attempt:1,id:a.p_section,questions:[{id:'1',choices:['Example A','Example B'],prompt:'['+recruitLessons.find(l=>l.code===a.p_section+'A').concepts[0].tag+'] Example prompt',module:'hose'}]});return {data:a.p_section}}
     if(n==='submit_section'){Object.assign(grades.at(-1),{answers:[{id:'1',answer:a.p_answers['1'],ok:true}],score:100,passed:true,submitted:new Date()});return {data:100}}
     return {data:n==='academy_material_key'?'KEY':null}
    }}
@@ -59,9 +59,20 @@ with sync_playwright() as p:
     root.locator('input[type=checkbox]').check()
     root.get_by_text('Record lesson completion').click()
    root.get_by_text('Start section quiz').click()
+   assert root.locator('legend').first.inner_text()=='1. Example prompt'
+   assert root.locator('input[type=radio]').first.bounding_box()['width']<=24
    root.locator('input[type=radio]').first.check()
+   root.get_by_text('1 of 1 answered').wait_for()
+   if n==1:
+    t.once('dialog',lambda d:d.dismiss())
+    root.get_by_text('Leave quiz').click()
+    assert root.locator('input[type=radio]').first.is_checked()
    root.get_by_text('Submit quiz for grading').click()
    root.get_by_text('Retake section quiz').wait_for()
+   root.get_by_text('Review this attempt').click()
+   assert root.locator('[data-result][open]').count()==1
+   root.locator('summary').filter(has_text='Example prompt').first.evaluate('el=>el.parentElement.open=true')
+   assert root.locator('button').filter(has_text='Review '+section+'A •').count()==1
   with t.expect_download() as dl:root.get_by_text('Export section results and answers').click()
   assert dl.value.path().read_text().count('Example prompt')>=21
   assert len(viewed)==41,len(viewed)

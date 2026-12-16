@@ -14,7 +14,11 @@ notes=load(S/'skillnotes.js','skillNotes')
 units=load(S/'catalog.js','units')
 questions=[line.split('|') for file in sorted(R.glob('questions*.txt')) for line in file.read_text().splitlines()]
 assert len(questions)==851 and len(set(x[0] for x in questions))==851
-links={c['tag']:c for c in cards}
+links={}
+for card in cards:
+ group=links.setdefault(card['tag'],dict(title='',ids=[]))
+ group['title']=' | '.join(filter(None,[group['title'],card['title']]))
+ group['ids']=list(dict.fromkeys(group['ids']+card['ids']))
 reg=[]
 for id,k,tag,status in questions:
  c=links.get(tag,{})
@@ -93,7 +97,6 @@ files['Instructional step index']=export([dict(Skill=s['ID'],Reference=s['Key'],
 files['Blended completion matrix']=export(matrix)
 files['Practical and live fire register']=export(matrix[-109:])
 files['Blended lesson inventory']=export([dict(Code=l['code'],Title=l['title'],Objectives=' '.join(l['ids']),Teaching=l['target'],Modules=' '.join(l['modules']),SkillPreparations=' '.join(l['skills']),Media='Recruit PDF '+str(l['recruit'])+' and captioned module videos')for l in study])
-(S/'station.js').write_text('window.stationData='+emit(d)+';\nwindow.reviewFiles='+emit(files)+';')
 light=load(P/'station.js','stationData')
 for x,s in zip(light['sheets'],d['sheets']):
  assert x['Key']==s['Key']
@@ -113,8 +116,22 @@ with (P/'learning.js').open('a') as f:f.write('\nwindow.lessonExplanations='+emi
 prompts={}
 for key,o in primary.items():
  text=pages[1][o['page']]
+ # The March manual splits the SCBA emergency objective across printed pp. 50–51.
+ if key=='18-I.14':
+  text=text.split('Effective March')[0]+'\n'+pages[1][51]
  part=text.split(key,1)[-1]
  part=re.split(r'\n\s*(?:\d\d-II?\.\d+|Effective March|Firefighter II\s*\n)',part)[0]
- topics=[flat(x) for x in re.findall(r'^\s*[A-Z]\.\s+(.+)',part,re.M)]
- prompts[key]=dict(page=o['page'],standard=o['standard'],focus=o['description'],topics=topics)
+ topics=[]
+ for line in part.splitlines():
+  line=line.strip()
+  if re.match(r'^(?:NFPA 1001|Department can|Effective March|Firefighter I|Page \d|\d\d-II?\.)',line):continue
+  if re.match(r'^(?:[A-Za-z]|\d+)\.\s+',line):
+   topics.append(flat(line))
+  elif topics and line:
+   topics[-1]+=' '+flat(line)
+ if key=='18-I.14':
+  assert len(topics)==3
+ prompts[key]=dict(page=o['page'],standard=o['standard']+(' • continued on printed page 51' if key=='18-I.14' else ''),focus=o['description'],topics=topics)
+files['Objective detail review']=export([dict(Objective=k,Page=v['page'],Standard=v['standard'],Focus=v['focus'],Details=' | '.join(v['topics']),Lessons=' '.join(l['code']for l in study if k in l['ids']),Review='Compare source wording and instructor demonstration before approval') for k,v in prompts.items()])
+(S/'station.js').write_text('window.stationData='+emit(d)+';\nwindow.reviewFiles='+emit(files)+';')
 with (P/'learning.js').open('a') as f:f.write('\nwindow.targetGuide='+emit(prompts)+';')

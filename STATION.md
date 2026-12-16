@@ -96,3 +96,11 @@ All 42 lesson pairs of member and instructor views now include an original decis
 The 109 reference entries contain 1,233 lettered rows, formerly collapsed into 964 letter slots. The generator retains wrapped descriptions and distinguishes repeated occurrences by PDF page, exercise and letter. Use the staff Instructional step index for reconciliation with originals. The 22 multi-exercise references require separate ratings on new records. If the official sheet permits an alternative that the form cannot capture, preserve the signed original for coordinator review. No retrospective inference of individual ratings is possible from older grouped records.
 
 Regression checks cover placement, source row counts, multi-exercise missing ratings and inconsistent results, synthetic section submissions and supervision notices. The full technical, SOP and media accuracy review remains open. No change to training credit or official certification status.
+
+## Quiz feedback and objective detail review
+
+The 184 section items now link back to the tagged lesson or lessons in their own section. Three shared concept tags retain both explanations. The results export includes the relevant lesson codes and review topics. The quiz hides internal tags on screen, counts answers, confirms before discarding selected answers through Leave quiz, and links to the submitted attempt. Practical lists expand under a visible supervision warning.
+
+The staff Objective detail review register includes all 318 structural IDs. Member lesson details retain wrapped lines, numbered subtopics and the continuation of 18-I.14 on printed page 51. These are source references for review. Coverage of every subpart remains unverified.
+
+A database check found 851 local items with distinct options and exactly one matching answer per item. There were 686 unique normalized prompts. All repeated prompts were 24 SOP items across different modules with consistent keys. The 23 locally authored scenario keys matched the source by aggregate comparison. These checks do not establish the factual correctness of all answers. No existing score or evaluation was changed.

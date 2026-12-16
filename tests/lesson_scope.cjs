@@ -31,3 +31,25 @@ for(const s of master.sheets){
 }
 assert.equal(total,1233)
 console.log(tagged,'section items matched to concepts or cases,',total,'rubric rows matched')
+assert.equal(Object.keys(targetGuide).length,318)
+assert.equal(targetGuide['18-I.14'].topics.length,3)
+for(const [id,term] of Object.entries({'03-I.11':'NFPA 1932','08-I.04':'cervical','21-I.04':'skylights','04-I.02':'Clapper','09-II.10':'enter a property'})){
+ assert(targetGuide[id].topics.some(t=>t.includes(term)),id)
+}
+// Exercise the actual review resolver without loading any private test questions.
+const ui=lines(member+'/studyroom.js','utf8')
+const resolver=ui.slice(ui.indexOf(' const displayPrompt='),ui.indexOf(' function download()'))
+const {trace,displayPrompt}=require('node:vm').runInNewContext(resolver+';({trace,displayPrompt})',{recruitLessons})
+for(let n=0;n<4;n++){
+ for(const line of lines(refs+'/questions'+n+'.txt','utf8').trim().split(/\r?\n/)){
+  const [,module,tag]=line.split('|')
+  if(!/^\d\d-/.test(tag))continue
+  const item={module,prompt:'['+tag+'] Practice'}
+  const {related,topics}=trace(item,tag.slice(0,2))
+  assert.equal(displayPrompt(item),'Practice')
+  assert(related.length>0)
+  assert(related.every(l=>l.code.startsWith(tag.slice(0,2))))
+  if(tag.includes('-TC356-'))assert.deepEqual([...related.map(l=>l.code)],[tag.slice(-3)])
+  else assert.equal(topics.size,new Set(recruitLessons.flatMap(l=>l.concepts.filter(c=>c.tag===tag).map(c=>c.title))).size)
+ }
+}
