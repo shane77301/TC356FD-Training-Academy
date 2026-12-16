@@ -28,7 +28,7 @@ for row in inventory:
  n=sum(1 for q in reg if q['Module']==row['Module'])
  row.update(Bank=n,Distinct=int(row['Distinct'])+n-int(row['Bank']),Status='Local supervised full bank • item validation open')
 files['Assessment Inventory']=export(inventory)
-files['Section quiz inventory']=export([dict(Section=str(i).zfill(2),Lessons=f'{i:02}A + {i:02}B',ItemIDs=', '.join(r['Item'] for r in reg if r['Tag'].startswith(f'{i:02}-')),Additional='Up to six randomized related module items',PassPercent=80,Approval='Knowledge only. Controlled training documented separately.')for i in range(1,22)])
+files['Section quiz inventory']=export([dict(Section=str(i).zfill(2),Lessons=f'{i:02}A + {i:02}B',ItemIDs=', '.join(r['Item'] for r in reg if r['Tag'].startswith(f'{i:02}-')),Additional='Section tags only • randomized order',PassPercent=80,Approval='Knowledge only. Controlled training documented separately.')for i in range(1,22)])
 pages={i:(R/(str(i)+'.txt')).read_text().split('\f')for i in [1,3,4]}
 sections=d['lessons']
 study=[];matrix=[]
@@ -44,13 +44,30 @@ for s in d['sheets']:
  s['live']=bool(re.search('LIVE FIRE|EXTINGUISHERS',s['ID']))
  s['explain']=notes[s['Key']]
  raw=re.split(r'PREPARATION.*EQUIPMENT',pg)
- s['gear']=flat(re.split('Reprinted with|State Firefighters|INSTRUCTIONAL SKILLS',raw[-1])[0])[:650] if len(raw)>1 else 'Monitor and manufacturer-approved verification equipment. Confirm setup with instructor.'
- text='\n'.join(pages[s['Source']][start:s['Through']])
+ s['gear']=flat(re.split('Reprinted with|State Firefighters|INSTRUCTIONAL SKILLS',raw[-1])[0]) if len(raw)>1 else 'Monitor and manufacturer-approved verification equipment. Confirm setup with instructor.'
  labels=s['StepLabels'].split()
- steps={}
- for m in re.finditer(r'^\s*([a-z])\.\s+(.+)',text,re.M):
-  if m[1] in labels:steps[m[1]]=flat(re.split(r'\s{3,}|\s+\d+\s*$',m[2])[0])
- s['criteria']=steps
+ rows=[]
+ for pgno in range(start+2,s['Through']+1):
+  page=pages[s['Source']][pgno-1]
+  current=None;group=0
+  for line in page.splitlines():
+   if not re.match(r'^\s*[a-z]\.',line) and re.search(r'TOTAL\s+POINT|Points needed|Reprinted|Evaluator|(?-i:\bPOSSIBLE)\s*$|RETEST|_{4}|Signature|^\s*NOTE',line,re.I):
+    current=None
+    continue
+   line=re.sub(r'\s{3,}\d+\s*$','',line).strip()
+   hit=re.match(r'^([a-z])\.\s+(.+)',line)
+   if hit:
+    if hit[1]=='a':group+=1
+    current=dict(page=pgno,group=group,label=hit[1],text=hit[2])
+    rows.append(current)
+   elif current and line and not line.isdigit():current['text']+=' '+line
+ assert set(labels)==set(x['label']for x in rows),s['Key']
+ for x in rows:x['ref']=str(x['page'])+'.'+str(x['group'])+'.'+x['label']
+ assert len(set(x['ref']for x in rows))==len(rows)
+ assert all(len(x['text'])>3 for x in rows)
+ if s['Key']=='3-125':assert any('as much as possible' in x['text']for x in rows)
+ s['rubric']=rows
+ s['criteria']={k:' / '.join(x['text']for x in rows if x['label']==k)for k in labels}
 def add(o=None,s=None):
  key=o['id']if o else s['Key']
  lessons=[l for l in study if key in l['ids'] or key in l['skills']]
@@ -72,6 +89,7 @@ def add(o=None,s=None):
  matrix.append(dict(Level=o['level'] if o else s['Level'],Objective=key if o else s['Objectives'],Skill=' | '.join(t['ID']for t in related),SkillKeys=' '.join(t['Key']for t in related),Source='Manual March 2025 printed' if o else s['URL'],Page=source,Standard=o['standard'] if o else s['JPR'],Modules=' '.join(modules),Lessons=' '.join(l['code'] for l in lessons),Focus=o['description'] if o else s['Title'],Concepts=' | '.join(c['title']for c in concepts),ExplanationWords=sum(len(c['lesson'].split())for c in concepts) if o else len(s['explain'].split()),Equipment=s['gear'] if s else 'Verify local equipment and terminology',Media='Module video and captions • technical decode passed • accuracy and licenses require review' if not external else 'External verification',QuestionIDs=' '.join(items),Delivery=' '.join(delivery),Practical=practical,LiveFire=live,SOP=' | '.join(sorted(set(a for l in lessons for a in l['sops']))),External='Approved provider and equivalency review required' if external else 'See certification checklist',Credit='No independent credit. Policy 005 and coordinator review.',Validation=' | '.join(status),Outstanding=gap))
 for o in d['objectives']:add(o=o)
 for s in d['sheets']:add(s=s)
+files['Instructional step index']=export([dict(Skill=s['ID'],Reference=s['Key'],PDFPage=x['page'],Group=x['group'],Step=x['label'],Row=x['ref'],Source=s['URL'],Review='Check criteria, subparts and scoring in original') for s in d['sheets'] for x in s['rubric']])
 files['Blended completion matrix']=export(matrix)
 files['Practical and live fire register']=export(matrix[-109:])
 files['Blended lesson inventory']=export([dict(Code=l['code'],Title=l['title'],Objectives=' '.join(l['ids']),Teaching=l['target'],Modules=' '.join(l['modules']),SkillPreparations=' '.join(l['skills']),Media='Recruit PDF '+str(l['recruit'])+' and captioned module videos')for l in study])
@@ -79,7 +97,7 @@ files['Blended lesson inventory']=export([dict(Code=l['code'],Title=l['title'],O
 light=load(P/'station.js','stationData')
 for x,s in zip(light['sheets'],d['sheets']):
  assert x['Key']==s['Key']
- for key in ['live','explain','gear','criteria']:x[key]=s[key]
+ for key in ['live','explain','gear','criteria','rubric']:x[key]=s[key]
 (P/'station.js').write_text('window.stationData='+emit(light)+';')
 (P/'learning.js').write_text('window.recruitLessons='+emit(study)+';')
 for f in ['briefs.js','transcripts.js','cases.js']:shutil.copyfile(S/f,P/f)

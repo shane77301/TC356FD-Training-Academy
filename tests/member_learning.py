@@ -40,6 +40,10 @@ with sync_playwright() as p:
     t.wait_for_function("document.querySelector('.learn img')?.naturalWidth>400")
     assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),code
     assert root.locator('summary').filter(has_text='Action Training Systems').count()==1
+    assert root.locator('.supervision').count()==1
+    assert 'quiz pass records knowledge only' in root.locator('.supervision').inner_text()
+    root.locator('.teachback summary').click()
+    assert len(root.locator('.teachback details p').inner_text())>100
     videos=root.locator('video')
     for j in range(videos.count()):
      video=videos.nth(j)

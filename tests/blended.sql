@@ -19,6 +19,7 @@ begin
   if packet<>public.begin_section(code) then raise exception 'Duplicate packet';end if;
   select questions into pkt from public.tc356_quizzes where id=packet;
   if jsonb_array_length(pkt)<2 or (pkt->0)?'correct' then raise exception 'Invalid quiz';end if;
+  if exists(select from jsonb_array_elements(pkt) x where left(x->>'prompt',4) is distinct from '['||code||'-') then raise exception 'Off-topic quiz';end if;
   begin perform public.submit_section(packet,'{}');raise exception using errcode='Z0002';exception when raise_exception then if sqlerrm not like 'Select one%' then raise;end if;end;
   select jsonb_object_agg(q->>'id',q->'choices'->0) into responses from jsonb_array_elements(pkt) q;
   g:=public.submit_section(packet,responses);
