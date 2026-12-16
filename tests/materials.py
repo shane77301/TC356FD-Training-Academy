@@ -35,6 +35,11 @@ with sync_playwright() as p:
   t.evaluate("academyNavigate('guide')")
   t.get_by_placeholder('Lesson, objective, skill, SOP or module').fill('')
   t.get_by_text('42 matched lessons',exact=True).wait_for()
+  t.get_by_text('YouTube demonstrations • lesson assignments',exact=True).click()
+  assert t.get_by_text('Open the supplied training playlist').get_attribute('href').endswith('PLlnFyVFquCpMuCZ0LwycCjENfP1AbVVsB')
+  assert t.get_by_label('Matching binder lesson').locator('option').count()==42
+  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  t.get_by_text('YouTube demonstrations • lesson assignments',exact=True).click()
   t.get_by_placeholder('Lesson, objective, skill, SOP or module').fill('02-I.02')
   t.get_by_text('1 matched lessons',exact=True).wait_for()
   for name in ('TC356-Recruit.pdf','TC356-Instructor.pdf','TC356-procedures.docx'):

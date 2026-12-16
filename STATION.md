@@ -76,3 +76,7 @@ Local Chromium tests use synthetic roles and data. Run the scripts in tests from
 - Check the Board update before Jan 1, 2027. All four NIMS courses apply to issuance from that date. Confirm adoption dates for revised standards and banks. Check current policies before each cohort.
 
 [Certification requirements](https://www.sffmatx.org/available-certifications) · [Skills](https://www.sffmatx.org/training-and-testing-skills-sheet) · [Reporting](https://www.sffmatx.org/tutorials) · [Updates](https://www.sffmatx.org/cert-update-2027)
+
+## Supplemental video review
+
+Within instructor References, open YouTube demonstrations. The supplied playlist is available for preview on request. Choose a lesson, enter the reviewed clip URL and an observation question, and confirm the content review. Publish only clips appropriate for independent viewing. The assignment appears in both lesson views after refresh. Unpublish to remove an assignment while retaining its history. Instructor and administrator roles can publish. No viewing event grants credit. Network access to the supplied playlist was unavailable during development, so individual clips were not reviewed or preassigned.
