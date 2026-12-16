@@ -87,3 +87,25 @@ const waterSkills=['04A','04B','06A','06B','10A','10B'].flatMap(k=>byCode[k].ski
 assert.equal(waterSkills.length,16)
 assert.equal(new Set(waterSkills).size,16)
 assert(master.objectives.find(o=>o.id==='10-I.12').practical)
+// Every chapter has a single primary placement for each assigned sheet.
+// The ground-cover cross-reference is intentional across chapters 15 and 17.
+for(const lesson of recruitLessons){
+ const counterpart=master.lessons.find(x=>x.code===lesson.code)
+ assert.deepEqual(lesson.ids,counterpart.ids)
+ assert.deepEqual(lesson.skills,counterpart.skills)
+ assert(lesson.ids.every(id=>lesson.concepts.some(c=>c.ids.includes(id))),lesson.code)
+ if(lesson.code.endsWith('A')){
+  const pair=[...lesson.skills,...byCode[lesson.code.slice(0,2)+'B'].skills]
+  assert.equal(pair.length,new Set(pair).size,lesson.code)
+ }
+}
+const assigned=recruitLessons.flatMap(l=>l.skills)
+assert.equal(new Set(assigned).size,108)
+assert.deepEqual(assigned.filter((id,i)=>assigned.indexOf(id)!==i),['3-115'])
+assert.deepEqual(master.sheets.filter(s=>!assigned.includes(s.Key)).map(s=>s.Key),['3-117'])
+for(const [id,lesson] of Object.entries({
+ '03-I.11':'03A','03-I.13':'03B','05-I.07':'05B','05-I.10':'05A',
+ '07-I.05':'07B','08-II.08':'08B','09-II.28':'09A','09-II.16':'09B',
+ '11-II.13':'11A','13-II.04':'13B','14-I.04':'14B','17-I.03':'17B',
+ '18-I.07':'18B','19-I.08':'19A'
+}))assert(byCode[lesson].ids.includes(id),id)

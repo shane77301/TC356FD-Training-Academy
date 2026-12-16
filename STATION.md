@@ -146,3 +146,13 @@ Six online lessons now group 62 structural objectives by task. The staff and mem
 | 10A and 10B | Move pressure measurements into 10A and rural supply into 10B. Flag 10-I.12 for observed instrument use. Distinguish direct tanker supply from shuttle responsibilities under SOPs 122 and 123. |
 
 The 16 instructional references in these sections have one primary lesson placement each. Water Source I-1 is assessed under section 10 and supports 04-I.16. Instructor observations must document actual performance. The 14A evidence reminder points to the 14B evaluation. New calculations use hypothetical figures and grant no credit. The staff Safety evidence limits report includes seven additional review notes. Product ratings, water-main recommendations, actual apparatus inventories and local test plans require verified references. No official credit, graded item, printed manual or prerecorded video was changed.
+
+## Lesson sequence and application review
+
+Added explanation and decision exercises to the remaining 27 lesson views in both delivery modes. The new material covers command transfer, ladders, property conservation, ventilation, rescue support, public education, fire protection, combustion, communications, evidence, wildland operations, ropes, extinguishers and construction. See [USFA transition dates](https://www.usfa.fema.gov/nfirs/sunset/) for the distinction between manual terminology and 2026 incident reporting.
+
+Removed 40 duplicate practical placements across nine A/B lesson pairs, including forcible entry. The 108 references assigned online include three that remain view-only pending coordinator resolution. One alternate remains unassigned. Ground cover is deliberately cross-referenced in sections 15 and 17. No additional sign-off results were generated.
+
+The digital matrix and manual revision register now distinguish current lesson placement from earlier printed mappings. Compare the indicated pages before reprinting. The 09-II.28 station-tour reference and 02-I.02 equipment-care reference need coordinator reconciliation. Home surveys and rope inspection cannot independently establish those performances.
+
+Automated checks require each structural ID to occur in one primary lesson, at least one associated concept per ID, matching member and staff rosters, and no repeated skill key between lessons of the same section. These checks verify structure. They cannot establish substantive completeness, safety of a particular training site, technical correctness of every graded question, instructor authorization or certification eligibility. Graded assessments, previously issued manuals, existing recordings and individual training records remain unchanged.

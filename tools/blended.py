@@ -38,6 +38,17 @@ sections=d['lessons']
 # Preserve original Binder metadata. The online placement is task-specific.
 # Route each objective to the lesson that actually teaches its task.
 first_lesson={
+ '14':{'14-I.01','14-I.02','14-I.03'},
+ '17':{'17-I.01','17-I.02','17-I.04','17-I.05'},
+ '18':{f'18-I.{i:02}' for i in [1,2,3,4,5,6,9]},
+ '03':{f'03-I.{i:02}' for i in [1,3,5,6,10,11,12]},
+ '05':{f'05-I.{i:02}' for i in [1,2,3,4,10,11,12]},
+ '07':{f'07-I.{i:02}' for i in [1,2,6,8,9,10,14]},
+ '08':{f'08-I.{i:02}' for i in [1,2,3,4]}|{'08-II.01','08-II.02'},
+ '09':{f'09-I.{i:02}' for i in range(1,5)}|{f'09-II.{i:02}' for i in [1,2,12,26,27,28,29,31,32]},
+ '11':{f'11-II.{i:02}' for i in [1,2,3,4,5,6,7,8,9,10,11,13]},
+ '13':{'13-I.01','13-I.02','13-I.03','13-I.05','13-I.06','13-II.02'},
+ '19':{f'19-I.{i:02}' for i in [1,2,3,4,5,8]},
  '04':{f'04-I.{i:02}' for i in [1,2,4,6,7,8,9,15,17,18,19,20,21]},
  '06':{f'06-I.{i:02}' for i in range(1,18)},
  '10':{f'10-I.{i:02}' for i in [1,2,3,8,9,10,11,12,13,14]}
@@ -49,6 +60,14 @@ for prefix,ids in first_lesson.items():
  pair[0]['ids']=sorted(ids)
  pair[1]['ids']=sorted(set(original)-ids)
 placements={
+ '02A':['3-31','3-42','4-18'], '02B':['3-21','3-25','3-28'],
+ '03A':['3-74','3-76'],
+ '03B':['3-'+str(i) for i in [78,80,82,84,86,88,90,92,94,96,98,101,103]],
+ '07A':[], '07B':['3-232','3-234','3-236'],
+ '08B':['4-24','4-26','4-28','4-30'],
+ '11B':[], '13B':['4-22'], '17A':[],
+ '19A':['3-148'], '19B':['3-150','3-153','3-155','3-158'],
+ '20A':[],
  '04A':['3-44','3-50','3-60','3-63','3-66'],
  '04B':['3-46','3-48','3-53','3-55','3-58','4-7'],
  '10A':['3-238','3-241'],
@@ -62,6 +81,19 @@ for l in sections:
  if l['code'] in placements:l['skills']=placements[l['code']]
 assert {s['Key']for s in d['sheets']}-{k for l in sections for k in l['skills']}=={'3-117'}
 limits={
+ '02-I.02':'Manual cites Ropes I-1. Require observed hand tool care and coordinator confirmation of documentation.',
+ '17-I.03':'Observe hand and wet lines, direct and indirect techniques and measured perimeter change under supervision.',
+ '03-I.12':'Distinguish service testing by qualified personnel from routine cleaning and inspection.',
+ '05-I.07':'Record hidden fire exposure separately from salvage or surveillance.',
+ '07-I.03':'Window demonstration must be observed. A vertical ventilation title alone is insufficient.',
+ '07-I.07':'Verify water fog demonstration separately from fan use.',
+ '08-I.04':'Observe packaging and transfer within local medical scope.',
+ '08-II.07':'Specialist supervision and approved rescue system required.',
+ '09-II.28':'Manual cites occupied survey sheet for station tour. Confirm evidence with coordinator. Do not award tour credit from a home survey.',
+ '11-II.06':'Locating a valve does not establish authorized operation.',
+ '13-II.04':'Teach historical NFIRS and TEXFIRS terminology alongside current reporting procedure.',
+ '19-I.11':'Utility hoist evidence cannot establish a supervised webbing seat demonstration.',
+ '20-I.04':'Separate agent selection from actual observed extinguisher use.',
  '04-I.14':'Loading the bed alone does not demonstrate all hand lays. Compare Water Source I-2 and observe the lays.',
  '04-I.16':'Water Source I-1 is evaluated in section 10. Cross-reference the actual observed connections.',
  '06-I.12':'Identify four special stream nozzles and demonstrate two applications each under supervision.',
@@ -147,6 +179,28 @@ files['Blended completion matrix']=export(matrix)
 files['Safety evidence limits']=export([dict(Objective=k,ManualPage=primary[k]['page'],Task=primary[k]['description'],Evidence=v)for k,v in limits.items()])
 files['Practical and live fire register']=export(matrix[-109:])
 files['Blended lesson inventory']=export([dict(Code=l['code'],Title=l['title'],Objectives=' '.join(l['ids']),Teaching=l['target'],Modules=' '.join(l['modules']),SkillPreparations=' '.join(l['skills']),Media='Recruit PDF '+str(l['recruit'])+' and captioned module videos')for l in study])
+# Retain the printed index while making the digital teaching order explicit.
+def load_rows(key):
+ return list(csv.DictReader(io.StringIO(files[key].lstrip('\ufeff'))))
+digital={l['code']:l for l in sections}
+def assigned(field,value):
+ return ' '.join(l['code'] for l in sections if value in l[field])
+manuals=load_rows('Printed manual revisions')
+for row in manuals:
+ lesson=digital[row['Lesson']]
+ row['DigitalObjectives']=' '.join(lesson['ids'])
+ row['DigitalPracticalKeys']=' '.join(lesson['skills'])
+ row['PageReview']='Compare printed objectives and skills with these digital placements. Include the decision exercise and instructor debrief.'
+files['Printed manual revisions']=export(manuals)
+for title,key,field in [('Curriculum Compliance Matrix','Objective','ids'),('Practical Skills Cross Reference','Key','skills')]:
+ rows=load_rows(title)
+ for row in rows:
+  placement=assigned(field,row[key])
+  row['DigitalLessons']=placement or ('Coordinator hold' if field=='skills' else 'See external pathway')
+  if field=='ids' and placement:
+   row.setdefault('PriorLesson',row['Lesson'])
+   row['Lesson']=placement
+ files[title]=export(rows)
 light=load(P/'station.js','stationData')
 for x,s in zip(light['sheets'],d['sheets']):
  assert x['Key']==s['Key']
