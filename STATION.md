@@ -2,7 +2,7 @@
 
 ## Member and staff workflow
 
-Use [Lessons and quizzes](https://tc356-training-academy.onrender.com/#study) with an active membership. Study at home or during controlled class. Complete each lesson with a written scenario response. The record is a member attestation. It does not measure viewing time or verify competence. Finish A and B before taking that section quiz. The server grades at 80% and retains each submission. Review missed responses and lesson explanations before a retest. A new packet may repeat items. Finish an open packet before starting another. Answers are saved on submission.
+Use [Lessons and quizzes](https://tc356-training-academy.onrender.com/#study) with an active membership. Study at home or during controlled class. Complete each lesson with a written scenario response. The record is a member attestation. It does not measure viewing time or verify competence. Finish A and B before taking that section quiz. The server grades at 80% and retains each submission. Review missed responses and lesson explanations before a retest. A new packet may repeat items. Finish an open packet before starting another. Selections autosave. Submission records the grade.
 
 Command, instructors and administrators select a member under Training history for. Review answers, submissions, reviewer history and scores. The CSV includes submitted answers and review notes for the selected member. Keep exports private. Review authority comes from account role, not the text of a rank. An instructor or administrator other than the learner can sign a passing knowledge result. Request remediation or withdraw a sign-off with a reason. Neither action erases history.
 
@@ -104,3 +104,11 @@ The 184 section items now link back to the tagged lesson or lessons in their own
 The staff Objective detail review register includes all 318 structural IDs. Member lesson details retain wrapped lines, numbered subtopics and the continuation of 18-I.14 on printed page 51. These are source references for review. Coverage of every subpart remains unverified.
 
 A database check found 851 local items with distinct options and exactly one matching answer per item. There were 686 unique normalized prompts. All repeated prompts were 24 SOP items across different modules with consistent keys. The 23 locally authored scenario keys matched the source by aggregate comparison. These checks do not establish the factual correctness of all answers. No existing score or evaluation was changed.
+
+## Administrator workspace and quiz recovery
+
+Use [Admin Dashboard](https://tc356-training-academy.onrender.com/?admin=1#memberpanel) after signing in. Certificate review opens first with pending items first, search and status filters. Confirm the member, provider, completion and equivalency before verification. Recorded verification is separate from certification approval. The member dashboard retains personal uploads. Instructor and command permissions are unchanged. The sole administrator at migration became the protected owner. Granting admin access requires the owner's session and explicit confirmation in Member management.
+
+Section quizzes now save selections to a private server record. Wait for Saved before switching devices. Resume the open attempt from the same section. Conflicting revisions cannot overwrite a newer save. Successful submission clears temporary selections and retains graded history. Self-paced quizzes do not grant hours or skills.
+
+Tests used synthetic roles for phone, tablet and desktop dashboard filtering, file download and quiz resumption. Database rollback checks cover all 21 sections, conflicting saves, invalid selections, peer access, grading, approvals and unauthorized promotion. No real certificate was downloaded or verified during these checks.

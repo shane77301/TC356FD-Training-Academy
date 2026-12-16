@@ -11,7 +11,7 @@ with sync_playwright() as p:
   t.set_default_timeout(6000)
   mock="""export function createClient(){
    const user={id:'mock',full_name:'Test',role:'ROLE',active:true,email:'mock@example.invalid'}
-   const done=[],grades=[]
+   const done=[],grades=[],drafts={}
    function from(k){
     let data=k==='members'?[user]:k==='tc356_study'?[...done]:k==='tc356_quizzes'?[...grades]:[]
     return {data,select(){return this},eq(){return this},neq(){return this},order(){return this},in(){return this},single(){return {data:grades.at(-1)}},maybeSingle(){return {data:user}}}
@@ -19,7 +19,11 @@ with sync_playwright() as p:
    return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from,rpc:async(n,a)=>{
     if(n==='study_complete')done.push({lesson:a.p_lesson,reflection:a.p_reflection,completed:new Date()})
     if(n==='begin_section'){grades.push({section:a.p_section,attempt:1,id:a.p_section,questions:[{id:'1',choices:['Example A','Example B'],prompt:'['+recruitLessons.find(l=>l.code===a.p_section+'A').concepts[0].tag+'] Example prompt',module:'hose'}]});return {data:a.p_section}}
-    if(n==='submit_section'){Object.assign(grades.at(-1),{answers:[{id:'1',answer:a.p_answers['1'],ok:true}],score:100,passed:true,submitted:new Date()});return {data:100}}
+    if(n==='section_progress'){
+      if(a.p_answers)drafts[a.p_id]={revision:a.p_revision+1,answers:{...a.p_answers}}
+      return {data:structuredClone(drafts[a.p_id]||{revision:0,answers:{}})}
+    }
+    if(n==='finish_section'){a.p_answers=drafts[a.p_id].answers;Object.assign(grades.at(-1),{answers:[{id:'1',answer:a.p_answers['1'],ok:true}],score:100,passed:true,submitted:new Date()});return {data:100}}
     return {data:n==='academy_material_key'?'KEY':null}
    }}
   }""".replace('ROLE',role).replace('KEY',Path('../.material').read_text().strip())
@@ -64,8 +68,9 @@ with sync_playwright() as p:
    root.locator('input[type=radio]').first.check()
    root.get_by_text('1 of 1 answered').wait_for()
    if n==1:
-    t.once('dialog',lambda d:d.dismiss())
-    root.get_by_text('Leave quiz').click()
+    root.get_by_text('Saved',exact=True).wait_for()
+    root.get_by_text('Save and leave quiz').click()
+    root.get_by_text('Resume section quiz').click()
     assert root.locator('input[type=radio]').first.is_checked()
    root.get_by_text('Submit quiz for grading').click()
    root.get_by_text('Retake section quiz').wait_for()

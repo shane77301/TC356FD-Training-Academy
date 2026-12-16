@@ -12,13 +12,14 @@ with sync_playwright() as p:
  errors=[]
  t.on('pageerror',lambda e:errors.append(str(e)[:120]))
  t.on('console',lambda m:errors.append(m.text[:100]) if m.type=='error' else None)
- for role,w in [('admin',390),('firefighter',1280)]:
+ t.on('dialog',lambda d:d.accept())
+ for role,w in [('admin',360),('admin',768),('admin',1280),('firefighter',1280)]:
   t.set_viewport_size(dict(width=w,height=844))
   active=True
   mock="""export function createClient(){
   const user={full_name:'Test',id:'mock',email:'mock@example.invalid'}
   const chain={upsert(){return this},select(){return this},eq(){return this},neq(){return this},order(){return this},maybeSingle(){return {data:{active:ACTIVE,full_name:'Test',role:'ROLE',id:'mock'}}},data:[]}
-  return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from:k=>k==='courses'?{...chain,data:COURSES}:chain,rpc:async()=>({data:'KEY'})}
+  return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({download:async()=>({data:new Blob(['synthetic'])}),getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from:k=>k==='external_training_records'?{...chain,data:[{id:'one',object_path:'peer/test.pdf',user_id:'peer',title:'Example ICS',provider:'Example',status:'pending',completed_on:'2026-09-01',hours:null},{id:'two',user_id:'peer',title:'Example TIM',provider:'Sample',status:'verified',completed_on:'2026-09-01',hours:null}]}:k==='members'?{...chain,data:[{id:'peer',full_name:'Sample Learner',role:'firefighter',active:true}]}:k==='courses'?{...chain,data:COURSES}:chain,rpc:async n=>({data:n==='academy_owner_access'?true:'KEY'})}
   }""".replace('ROLE',role).replace('ACTIVE',str(active).lower()).replace('COURSES',json.dumps([dict(id=k,title=k) for k in ['external']])).replace('KEY',open('../.material').read())
   t.route('https://cdn.jsdelivr.net/**',lambda route:route.fulfill(body=mock,content_type='application/javascript'))
   t.goto(url+'?mock='+role+'#lesson-hazmat',wait_until='domcontentloaded')
@@ -26,17 +27,35 @@ with sync_playwright() as p:
   t.wait_for_timeout(500)
   print(role,t.locator('#authstatus').inner_text(),t.evaluate('document.documentElement.scrollWidth'),errors[:4],flush=True)
   if role=='admin':
+   assert not t.get_by_text('Add New Member',exact=True).count()
+   t.get_by_text('Admin Dashboard',exact=True).click()
+   t.get_by_text('Certificate review • 1 pending').wait_for()
+   assert t.locator('[data-certificate]:visible').count()==2
+   t.get_by_label('Search certificates').fill('sample learner')
+   t.get_by_label('Certificate status').select_option('pending')
+   assert t.locator('[data-certificate]:visible').count()==1
+   assert 'Example ICS' in t.locator('[data-certificate]:visible').inner_text()
+   with t.expect_download() as dl:
+    t.locator('[data-certificate]:visible').get_by_text('Download certificate').click()
+   assert dl.value.suggested_filename=='Sample_Learner-Example_ICS-2026-09-01.pdf'
+   assert dl.value.path().read_text()=='synthetic'
+   assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+   t.get_by_text('Add New Member & registrations',exact=True).click()
    t.get_by_text('Add New Member',exact=True).click()
    t.get_by_label('New member email').fill('qa@example.invalid')
    t.evaluate("""()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent==='Refresh requests');for(let i=0;i<5;i++)b.onclick()}""")
    t.wait_for_timeout(500)
    for title in ['Add New Member','Sign out','Pending registrations','Refresh requests']:
     assert t.get_by_text(title,exact=True).count()==1,title
-  else: assert not t.get_by_text('Add New Member').count()
-  assert 'My Certificates' in t.locator('body').inner_text()
+  else:
+   t.goto(url+'?admin=1#memberpanel')
+   t.get_by_text('Sign out',exact=True).first.wait_for()
+   assert not t.locator('.adminGroup').count()
+   assert not t.get_by_text('Add New Member').count()
+  t.get_by_text('My Certificates & External Training',exact=True).first.wait_for(state='attached')
+  assert 'My Certificates' in t.locator('body').text_content()
   t.evaluate("academyNavigate('practiceReview')")
   t.wait_for_selector('#reviewForm')
-  if role=='admin':t.on('dialog',lambda d:d.accept())
   for level in ['I','II']:
    t.get_by_label('Review level').select_option(level)
    t.get_by_text('Start 100-question practice exam',exact=True).click()
