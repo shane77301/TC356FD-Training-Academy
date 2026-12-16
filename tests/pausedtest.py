@@ -31,6 +31,9 @@ with sync_playwright() as p:
    t.get_by_text('Admin Dashboard',exact=True).click()
    t.get_by_text('Certificate review • 1 pending').wait_for()
    assert t.locator('[data-certificate]:visible').count()==2
+   t.locator('.commandSummary button').first.click()
+   assert t.get_by_label('Certificate status').input_value()=='pending'
+   assert t.locator('.commandSummary b').all_text_contents()==['1','0','1']
    t.get_by_label('Search certificates').fill('sample learner')
    t.get_by_label('Certificate status').select_option('pending')
    assert t.locator('[data-certificate]:visible').count()==1

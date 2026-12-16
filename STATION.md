@@ -112,3 +112,11 @@ Use [Admin Dashboard](https://tc356-training-academy.onrender.com/?admin=1#membe
 Section quizzes now save selections to a private server record. Wait for Saved before switching devices. Resume the open attempt from the same section. Conflicting revisions cannot overwrite a newer save. Successful submission clears temporary selections and retains graded history. Self-paced quizzes do not grant hours or skills.
 
 Tests used synthetic roles for phone, tablet and desktop dashboard filtering, file download and quiz resumption. Database rollback checks cover all 21 sections, conflicting saves, invalid selections, peer access, grading, approvals and unauthorized promotion. No real certificate was downloaded or verified during these checks.
+
+## Department overview and progress reports
+
+The Admin Dashboard displays shortcuts for pending certificates, new requests and active members. Counts reflect loaded records. Select the pending certificate count to clear earlier filters and show only pending uploads. Certificate decisions still require individual review.
+
+In Lessons & quizzes, Continue prioritizes open attempts, then unfinished lessons, feedback and quizzes in section order. All 21 sections • Progress and results opens the section list and Print knowledge progress. This report identifies the selected learner and summarizes submitted attempts, latest grades and knowledge review status. It excludes answers, hours and practical credit. A retest after a passing grade prompts for confirmation because a newly submitted score requires a fresh review. Staff switching learners retain the previous learner and records if the next request fails.
+
+Local synthetic checks cover the cards, filtering, section navigation, canceled retests, report output and recovery from a failed history request. No member records or department procedures changed.

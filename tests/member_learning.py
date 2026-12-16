@@ -13,8 +13,8 @@ with sync_playwright() as p:
    const user={id:'mock',full_name:'Test',role:'ROLE',active:true,email:'mock@example.invalid'}
    const done=[],grades=[],drafts={}
    function from(k){
-    let data=k==='members'?[user]:k==='tc356_study'?[...done]:k==='tc356_quizzes'?[...grades]:[]
-    return {data,select(){return this},eq(){return this},neq(){return this},order(){return this},in(){return this},single(){return {data:grades.at(-1)}},maybeSingle(){return {data:user}}}
+    let data=k==='members'?[user,{id:'failed',full_name:'Unavailable'}]:k==='tc356_study'?[...done]:k==='tc356_quizzes'?[...grades]:[]
+    return {data,select(){return this},eq(key,v){if(key==='learner'&&v==='failed')this.error=Error('Synthetic connection failure');return this},neq(){return this},order(){return this},in(){return this},single(){return {data:grades.at(-1)}},maybeSingle(){return {data:user}}}
    }
    return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from,rpc:async(n,a)=>{
     if(n==='study_complete')done.push({lesson:a.p_lesson,reflection:a.p_reflection,completed:new Date()})
@@ -33,6 +33,11 @@ with sync_playwright() as p:
   root.locator('select[aria-label="Training section"]').wait_for()
   t.wait_for_function('window.recruitLessons?.length===42')
   assert t.evaluate('typeof reviewFiles')=='undefined'
+  assert root.locator('.routeList button').count()==22
+  if role=='instructor':
+   root.get_by_label('Training history for').select_option('failed')
+   root.get_by_text('Synthetic connection failure').wait_for()
+   assert root.get_by_label('Training history for').input_value()=='mock'
   viewed=set()
   for n in range(1,22):
    section=str(n).zfill(2)
@@ -40,7 +45,9 @@ with sync_playwright() as p:
    assert root.get_by_text('Start section quiz').is_disabled()
    for suffix in 'AB':
     code=section+suffix
-    root.locator('button').filter(has_text=code+' •').first.click()
+    assert code in root.locator('.studySummary button').inner_text()
+    if suffix=='A':root.locator('.studySummary button').click()
+    else:root.locator('button').filter(has_text=code+' •').first.click()
     t.wait_for_function("document.querySelector('.learn img')?.naturalWidth>400")
     assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),code
     assert root.locator('summary').filter(has_text='Action Training Systems').count()==1
@@ -74,10 +81,20 @@ with sync_playwright() as p:
     assert root.locator('input[type=radio]').first.is_checked()
    root.get_by_text('Submit quiz for grading').click()
    root.get_by_text('Retake section quiz').wait_for()
+   if n==1:
+    t.once('dialog',lambda d:d.dismiss())
+    root.get_by_text('Retake section quiz').click()
+    assert root.locator('legend').count()==0
    root.get_by_text('Review this attempt').click()
    assert root.locator('[data-result][open]').count()==1
    root.locator('summary').filter(has_text='Example prompt').first.evaluate('el=>el.parentElement.open=true')
    assert root.locator('button').filter(has_text='Review '+section+'A •').count()==1
+  assert root.locator('.studySummary button').count()==0
+  root.locator('.routeList summary').click()
+  t.evaluate('''()=>{window.print=()=>{const s=document.querySelector('.tcKnowledge');window.report=[s.querySelectorAll('tbody tr').length,s.innerText.includes('21/21 quizzes passed'),s.innerText.includes('Example prompt')]}}''')
+  root.get_by_text('Print knowledge progress').click()
+  assert t.evaluate('window.report')==[21,True,False]
+  assert not t.locator('.tcKnowledge').count()
   with t.expect_download() as dl:root.get_by_text('Export section results and answers').click()
   assert dl.value.path().read_text().count('Example prompt')>=21
   assert len(viewed)==41,len(viewed)
