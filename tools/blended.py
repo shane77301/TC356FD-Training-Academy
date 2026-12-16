@@ -1,0 +1,102 @@
+"""Run from the repository with the decrypted classroom, member and verified source directories as arguments."""
+from pathlib import Path
+import json,re,subprocess,sys,csv,io,shutil
+S,P,R=map(Path,sys.argv[1:])
+def load(path,expr):
+ return json.loads(subprocess.check_output(['node','-e','global.window=global;require('+json.dumps(str(path.resolve()))+');process.stdout.write(JSON.stringify('+expr+'))']))
+def emit(x):return json.dumps(x,ensure_ascii=False)
+def flat(s):return ' '.join(s.split())
+def export(rows):
+ f=io.StringIO();w=csv.DictWriter(f,fieldnames=rows[0]);w.writeheader();w.writerows(rows);return '\ufeff'+f.getvalue()
+d,files=load(S/'station.js','[stationData,reviewFiles]')
+cards=load(S/'objectives.js','studyCards')
+notes=load(S/'skillnotes.js','skillNotes')
+units=load(S/'catalog.js','units')
+questions=[line.split('|') for file in sorted(R.glob('questions*.txt')) for line in file.read_text().splitlines()]
+assert len(questions)==851 and len(set(x[0] for x in questions))==851
+links={c['tag']:c for c in cards}
+reg=[]
+for id,k,tag,status in questions:
+ c=links.get(tag,{})
+ if '-TC356-' in tag:
+  lesson=next(l for l in d['lessons']if l['code']==tag.split('-')[-1])
+  c=dict(title=lesson['code']+' • '+lesson['title'],ids=[])
+ reg.append(dict(Item=id,Module=k,Tag=tag,Lesson=c.get('title','Department procedure' if tag.startswith('TC356') else 'Module only'),Objectives=' '.join(c.get('ids',[])),Structure=status,Review='Validate correctness, distractors, difficulty and lesson support before relying on score'))
+files['Item trace review']=export(reg)
+inventory=list(csv.DictReader(io.StringIO(files['Assessment Inventory'].lstrip('\ufeff'))))
+for row in inventory:
+ n=sum(1 for q in reg if q['Module']==row['Module'])
+ row.update(Bank=n,Distinct=int(row['Distinct'])+n-int(row['Bank']),Status='Local supervised full bank • item validation open')
+files['Assessment Inventory']=export(inventory)
+files['Section quiz inventory']=export([dict(Section=str(i).zfill(2),Lessons=f'{i:02}A + {i:02}B',ItemIDs=', '.join(r['Item'] for r in reg if r['Tag'].startswith(f'{i:02}-')),Additional='Up to six randomized related module items',PassPercent=80,Approval='Knowledge only. Controlled training documented separately.')for i in range(1,22)])
+pages={i:(R/(str(i)+'.txt')).read_text().split('\f')for i in [1,3,4]}
+sections=d['lessons']
+study=[];matrix=[]
+primary={o['id']:o for o in d['objectives'] if not o['id'].startswith('HM')}
+assert len(primary)==318 and len(notes)==109
+for l in sections:
+ lesson={k:l[k]for k in ['code','title','target','teach','stop','recruit','modules','sops','ids','skills','scenario']}
+ lesson['concepts']=[c for c in cards if set(l['ids'])&set(c['ids'])]
+ lesson['terms']=[item for u in units if u['key'] in l['modules'] for item in u['items']]
+ study.append(lesson)
+for s in d['sheets']:
+ start=s['PDF']-1;pg=pages[s['Source']][start]
+ s['live']=bool(re.search('LIVE FIRE|EXTINGUISHERS',s['ID']))
+ s['explain']=notes[s['Key']]
+ raw=re.split(r'PREPARATION.*EQUIPMENT',pg)
+ s['gear']=flat(re.split('Reprinted with|State Firefighters|INSTRUCTIONAL SKILLS',raw[-1])[0])[:650] if len(raw)>1 else 'Monitor and manufacturer-approved verification equipment. Confirm setup with instructor.'
+ text='\n'.join(pages[s['Source']][start:s['Through']])
+ labels=s['StepLabels'].split()
+ steps={}
+ for m in re.finditer(r'^\s*([a-z])\.\s+(.+)',text,re.M):
+  if m[1] in labels:steps[m[1]]=flat(re.split(r'\s{3,}|\s+\d+\s*$',m[2])[0])
+ s['criteria']=steps
+def add(o=None,s=None):
+ key=o['id']if o else s['Key']
+ lessons=[l for l in study if key in l['ids'] or key in l['skills']]
+ external=bool(o and key.startswith('HM'))
+ related=[s]if s else [v for v in d['sheets']if key in v['Objectives'].split(' | ')]
+ modules=o['modules'] if o else [s['Module']]
+ practical=bool(s or o['practical'] or related)
+ live=bool(any(t['live'] for t in related) or (o and key in ['15-II.09','15-II.10','15-I.02']))
+ concepts=[c for c in cards if key in c['ids']]
+ items=[q['Item'] for q in reg if key in q['Objectives'].split()]
+ source=(o['page'] if o else s['PDF'])
+ delivery=['A','B']+(['C','D']if practical else [])+(['E']if live else [])+(['F']if external else [])
+ status=['Missing instructional coverage' if external else 'Partial instructional coverage','Requires instructor or coordinator review']
+ if practical:status.append('Requires supervised practical training')
+ if live:status.append('Requires live-fire training')
+ if external:status.append('Requires external coursework')
+ gap=o['gap'] if o else s['Review']+' • Verify all substeps, critical criteria, equipment and scoring against original'
+ if not items:gap+=' • Direct item evidence outstanding'
+ matrix.append(dict(Level=o['level'] if o else s['Level'],Objective=key if o else s['Objectives'],Skill=' | '.join(t['ID']for t in related),SkillKeys=' '.join(t['Key']for t in related),Source='Manual March 2025 printed' if o else s['URL'],Page=source,Standard=o['standard'] if o else s['JPR'],Modules=' '.join(modules),Lessons=' '.join(l['code'] for l in lessons),Focus=o['description'] if o else s['Title'],Concepts=' | '.join(c['title']for c in concepts),ExplanationWords=sum(len(c['lesson'].split())for c in concepts) if o else len(s['explain'].split()),Equipment=s['gear'] if s else 'Verify local equipment and terminology',Media='Module video and captions • technical decode passed • accuracy and licenses require review' if not external else 'External verification',QuestionIDs=' '.join(items),Delivery=' '.join(delivery),Practical=practical,LiveFire=live,SOP=' | '.join(sorted(set(a for l in lessons for a in l['sops']))),External='Approved provider and equivalency review required' if external else 'See certification checklist',Credit='No independent credit. Policy 005 and coordinator review.',Validation=' | '.join(status),Outstanding=gap))
+for o in d['objectives']:add(o=o)
+for s in d['sheets']:add(s=s)
+files['Blended completion matrix']=export(matrix)
+files['Practical and live fire register']=export(matrix[-109:])
+files['Blended lesson inventory']=export([dict(Code=l['code'],Title=l['title'],Objectives=' '.join(l['ids']),Teaching=l['target'],Modules=' '.join(l['modules']),SkillPreparations=' '.join(l['skills']),Media='Recruit PDF '+str(l['recruit'])+' and captioned module videos')for l in study])
+(S/'station.js').write_text('window.stationData='+emit(d)+';\nwindow.reviewFiles='+emit(files)+';')
+light=load(P/'station.js','stationData')
+for x,s in zip(light['sheets'],d['sheets']):
+ assert x['Key']==s['Key']
+ for key in ['live','explain','gear','criteria']:x[key]=s[key]
+(P/'station.js').write_text('window.stationData='+emit(light)+';')
+(P/'learning.js').write_text('window.recruitLessons='+emit(study)+';')
+for f in ['briefs.js','transcripts.js','cases.js']:shutil.copyfile(S/f,P/f)
+for f in ['media','captions','binder']:shutil.copytree(S/f,P/f,dirs_exist_ok=True)
+print(len(study),len(matrix),len(reg),sum(bool(x['QuestionIDs']) for x in matrix),sum(x['live']for x in d['sheets']),sum(len(x['criteria'])for x in d['sheets']))
+explain={}
+for line in (R/'applied').read_text().splitlines():
+ code,k,q,_,_,_,why=line.split('|')
+ prompt='['+code[:2]+'-TC356-'+code+'] '+q
+ explain[prompt]=why
+with (P/'learning.js').open('a') as f:f.write('\nwindow.lessonExplanations='+emit(explain)+';')
+# Keep exact official page links beside member tasks without publishing the staff register.
+prompts={}
+for key,o in primary.items():
+ text=pages[1][o['page']]
+ part=text.split(key,1)[-1]
+ part=re.split(r'\n\s*(?:\d\d-II?\.\d+|Effective March|Firefighter II\s*\n)',part)[0]
+ topics=[flat(x) for x in re.findall(r'^\s*[A-Z]\.\s+(.+)',part,re.M)]
+ prompts[key]=dict(page=o['page'],standard=o['standard'],focus=o['description'],topics=topics)
+with (P/'learning.js').open('a') as f:f.write('\nwindow.targetGuide='+emit(prompts)+';')

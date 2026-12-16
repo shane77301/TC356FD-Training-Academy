@@ -24,7 +24,7 @@ elif mode=='pack':
   dest=vault/(name+'.bin')
   dest.parent.mkdir(parents=True,exist_ok=True)
   content=f.read_bytes()
-  if dest.exists():
+  if dest.exists() and dest.read_bytes()!=b'Unavailable\n':
    old=dest.read_bytes()
    if cipher.decrypt(old[:12],old[12:],name.encode())==content:continue
   iv=os.urandom(12)

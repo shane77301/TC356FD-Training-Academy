@@ -1,6 +1,44 @@
-# TC356 station training
+# TC356 blended training • B1 • December 16, 2026
 
-## Unified curriculum release • 15 December 2026
+## Member and staff workflow
+
+Use [Lessons and quizzes](https://tc356-training-academy.onrender.com/#study) with an active membership. Study at home or during controlled class. Complete each lesson with a written scenario response. The record is a member attestation. It does not measure viewing time or verify competence. Finish A and B before taking that section quiz. The server grades at 80% and retains each submission. Review missed responses and lesson explanations before a retest. A new packet may repeat items. Finish an open packet before starting another. Answers are saved on submission.
+
+Command, instructors and administrators select a member under Training history for. Review answers, submissions, reviewer history and scores. The CSV includes submitted answers and review notes for the selected member. Keep exports private. Review authority comes from account role, not the text of a rank. An instructor or administrator other than the learner can sign a passing knowledge result. Request remediation or withdraw a sign-off with a reason. Neither action erases history.
+
+For staff-led assessments, use the existing station attendance and examination controls. Controlled classes need actual attendance and the approval and assessment required under Policy 005. The proctored department exam now uses the full local module bank. Related A and B study records are prerequisites. Independent study and quizzes cannot create training hours, practical sign-offs or certification.
+
+For a new practical attempt, record the demonstration first. Verify current eligibility including SOP 114, knowledge review, PPE, approved equipment and applicable live-fire controls. A current passing section result and evaluator knowledge sign-off are required. The evaluator records individual step results. Verify each step and subpart on the linked original. The short prompts in the form are cues only. Preserve the signed original. Record remediation and repeat failed attempts. Member acknowledgment and staff review are separate. Practical totals include a separate live-fire breakdown. Legacy records without this classification remain unclassified. Earlier evidence remains intact.
+
+## Evidence and release limits
+
+| Measure | Previous | B1 |
+|---|---:|---:|
+| Controlled modules | 41 | 41 |
+| Matched lessons available for member study | 0 | 42 |
+| Structural objectives mapped | 318 | 318 |
+| Objectives verified in full by this audit | 0 | 0 |
+| Section quiz paths | 0 | 21 |
+| Local bank items | 828 | 851 |
+| Instructional references with additional preparation notes | 0 | 109 |
+| Captioned module videos accessible in member study | 0 | 41 |
+| Department procedures | 29 | 29 |
+
+The [staff references page](https://tc356-training-academy.onrender.com/?instructor=1#guide) offers CSV downloads under Instructor curriculum reports. The 659 rows in Blended completion matrix comprise 318 structural objectives, 109 instructional references including a disputed alternate, and 232 separate HazMat entries. The practical register flags 13 references for conservative live-fire controls including extinguisher exercises. Four disputed references remain held. Treat categories as planning aids. A means independent knowledge, B controlled class, C preparation before a drill, D supervised performance, E live fire, F external pathway. Check with the coordinator before choosing alternatives. Use the section quiz inventory, item trace review and blended lesson inventory together. A tagged item may sample only one part of several grouped objectives.
+
+All 42 lessons include the supplied recruit content, related concepts, visual pages, department references and practice decisions. Additional explanations cover orientation, ICS, hose appliances and lays, hydrants, combustion, PPE and respiratory protection. The skill preparation notes cover 109 references including separate hose coupling, replacement, extension, carry, advancement, standpipe, inspection, loading, rolling and service test material. No new apparatus details or field authority are implied.
+
+Rechecked the March 2025 manual, instructional and testing PDFs, policy files and the published update. The January 2027 NIMS requirement concerns new issuances. The NFPA 1010 change and new exam banks were announced as expected. Confirm adoption before changing the baseline. [Board updates](https://www.sffmatx.org/cert-update-2027) and [policies](https://www.sffmatx.org/available-certifications).
+
+Still open for coordinator or instructor review
+
+- Verify substantive coverage, subparts, criteria, equipment, course equivalencies and media content. The exam bank structure was checked. Automated approval review denied bulk retrieval of protected answers. The original items have not all been validated for correctness, support, difficulty or distractor quality. The item register preserves this gap. The 23 new department scenarios are maintained privately in the database. Reconcile the bank separately on restoration. No protected answer material belongs in Git.
+- Refer to the unresolved sheet conflicts below. Obtain current guidance for revised standards and official testing. Verify department inventories and photographs, instructor qualifications, permissions for external content and acceptance of external certificates. Use current requirements for HazMat, TIM, Courage to Be Safe, approved cancer awareness and NIMS. Do not assume any TEEX course is equivalent.
+- Local Chromium with synthetic roles exercised 42 lessons, 21 quizzes, 41 videos and captions, CSV download, 29 procedure links, dashboards and 599 classroom steps across phone, tablet and desktop layouts. All local videos decoded. Link reachability does not establish video accuracy or licensing. Database rollback checks exercised synthetic learner, peer, instructor, command and admin records, all 21 quizzes and 41 module grades, prerequisites, duplicate submission denial, review, acknowledgment and approval. Authentication mail, registration approval, certificate storage, signed-sheet uploads, actual live classroom and real Portal processing still need end-to-end checks.
+- Restore application packages from tag pre-blended-c496434 if necessary. Retain database evidence and coordinate rollback of new prerequisites before restoring old clients. Run tools/blended.py only against private decrypted source directories and a verified reference cache. Keep item metadata and original question authoring inputs private.
+
+
+## Previous unified curriculum release • 15 December 2026
 
 The instructor References tab contains the aligned binders, departmental SOP manual, printable revision inserts and CSV registers. Use the department-issued documents in authenticated sessions only. Source binders are the 21 November 2026 edition. Replaced both covers with the supplied covers. Original PDF page numbers retained. Section supplements occupy recruit pages 147–167 and instructor pages 54–74.
 
@@ -10,7 +48,7 @@ Both binder lesson lists contain the same 318 unique objective IDs as the March 
 
 Procedures 105–133 reflect the updated department Word file and the Captain's release direction. SOG 117 refers to TC356 incident command. No new separate accountability policy, signature, numeric attendance threshold or effective date was created. SOP 133 covers direct recruit supervision, authority, coordination and reporting. Apply SOP 114 even where general crew instructions mention respiratory protection.
 
-Use the supervised module examination in a private instructor session for another member. A local exam draws ten bank items and records its own grade and attempt. The 80 percent local threshold is separate from Board testing. SQL rollback checks exercised all 41 module packets, saved grades, rejected duplicate submissions and denied member access. No real class or Portal submission was performed.
+Use the supervised module examination in a private instructor session for another member. The earlier local exam drew ten bank items and records its own grade and attempt. The 80 percent local threshold is separate from Board testing. SQL rollback checks exercised all 41 module packets, saved grades, rejected duplicate submissions and denied member access. No real class or Portal submission was performed.
 
 For revision control run tools/unify.py with the numbered source document directory and decrypted member and instructor directories. The tracker snapshots hashes and affected resources. Rebuild source matrices before changing official baseline data. Preserve the previous station.js history. Review the impact CSV before releasing each version.
 
@@ -25,14 +63,14 @@ For revision control run tools/unify.py with the numbered source document direct
 
 ## Implementation and tests
 
-The ordinary dashboard retains external training, SOPs, exam prep and member services. A separate encrypted classroom package requires an active instructor or administrator. General course publication remains off. Pack member files with package.py pack KEY SOURCE and classroom files with package.py pack KEY SOURCE classroom. Use separate keys outside the repository. Never serve decrypted folders. The classroom instructor reference tab offers CSV exports for the curriculum matrix, hours, practical skills, local procedures, sources, assessment inventory and testing alignment.
+The ordinary dashboard includes preparation and section quizzes. It retains external training, SOPs, exam prep and member services. A separate encrypted classroom package requires an active instructor or administrator. Instructor courses and examiner material stay restricted. Pack member files with package.py pack KEY SOURCE and classroom files with package.py pack KEY SOURCE classroom. Use separate keys outside the repository. Never serve decrypted folders. The classroom instructor reference tab offers CSV exports for the curriculum matrix, hours, practical skills, local procedures, sources, assessment inventory and testing alignment.
 
 Local Chromium tests use synthetic roles and data. Run the scripts in tests from the repository root against http://localhost:8766/ only with the corresponding operator keys outside the served directory. Browser coverage includes 41 modules and 599 steps at 390, 768 and 1280 pixels, member course restrictions, practice forms, procedures 105–133, and classroom controls. Database checks use rollback and cover role isolation, missing steps, member acknowledgment, self-approval, time conflicts, independent study, attendance, remediation, corrections and grade checks. These do not verify a real live class, uploads, official exam administration or Portal acceptance.
 
 ## Outstanding requirements
 
 - SFFMA March 2025 manual and separate policies reviewed. Policy 005 requires controlled delivery for electronic credit. Independent study is preparation. Proposed TC356 estimates across 41 modules are 1,495 study, 1,340 classroom and 2,435 practical minutes. These are budgets only. No fixed structural objective-pathway total identified. The 20-hour annual active-firefighter definition is separate.
-- 220 I and 98 II structural objectives mapped provisionally. All 318 need content and evidence validation. Zero certified complete by this audit. 232 related HazMat entries lack dedicated local objective coverage. Verify the approved external pathway. The 41 banks have 828 items. Item accuracy, depth, grading and remediation still require review. Current references cover 29 procedures. Verify placements, currency and local exceptions.
+- 220 I and 98 II structural objectives mapped provisionally. All 318 need content and evidence validation. Zero certified complete by this audit. 232 related HazMat entries lack dedicated local objective coverage. Verify the approved external pathway. The original 41 banks had 828 items. Item accuracy, depth, grading and remediation still require review. Current references cover 29 procedures. Verify placements, currency and local exceptions.
 - 109 instructional references after grouping alternate copies. Four live-fire entries held over numbering and level conflicts. Confirm missing PPE I-3 for 18-I.02, entries without explicit or consistent manual mappings and the II education testing header discrepancy. Validate step labels against the current signed sheets. Testing coverage review spans 26 I and 13 II domains. Formal testing remains with authorized examiners.
 - Confirm local apparatus inventories, manufacturer manuals, photographs and operating limits. Confirm current instructional text editions, media accuracy and accessibility. Reconcile earlier records before relying on totals. Typed names and audit entries are local documentation. Retain originals.
 - Check the Board update before Jan 1, 2027. All four NIMS courses apply to issuance from that date. Confirm adoption dates for revised standards and banks. Check current policies before each cohort.

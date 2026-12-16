@@ -1,0 +1,65 @@
+"""Mock data only. Never intercept credentials on a remotely served page."""
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+url='http://localhost:8766/'
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ for role,w in [('firefighter',360),('instructor',768),('admin',1280)]:
+  t=b.new_page(viewport={'width':w,'height':850})
+  errors=[]
+  t.on('pageerror',lambda e:errors.append(str(e)[:100]))
+  t.set_default_timeout(6000)
+  mock="""export function createClient(){
+   const user={id:'mock',full_name:'Test',role:'ROLE',active:true,email:'mock@example.invalid'}
+   const done=[],grades=[]
+   function from(k){
+    let data=k==='members'?[user]:k==='tc356_study'?done:k==='tc356_quizzes'?grades:[]
+    return {data,select(){return this},eq(){return this},neq(){return this},order(){return this},in(){return this},single(){return {data:grades.at(-1)}},maybeSingle(){return {data:user}}}
+   }
+   return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from,rpc:async(n,a)=>{
+    if(n==='study_complete')done.push({lesson:a.p_lesson,reflection:a.p_reflection,completed:new Date()})
+    if(n==='begin_section'){grades.push({section:a.p_section,attempt:1,id:a.p_section,questions:[{id:'1',choices:['Example A','Example B'],prompt:'Example prompt',module:'hose'}]});return {data:a.p_section}}
+    if(n==='submit_section'){Object.assign(grades.at(-1),{answers:[{id:'1',answer:a.p_answers['1'],ok:true}],score:100,passed:true,submitted:new Date()});return {data:100}}
+    return {data:n==='academy_material_key'?'KEY':null}
+   }}
+  }""".replace('ROLE',role).replace('KEY',Path('../.material').read_text().strip())
+  t.route('https://cdn.jsdelivr.net/**',lambda r:r.fulfill(body=mock,content_type='application/javascript'))
+  t.goto(url+'#study',wait_until='domcontentloaded')
+  root=t.locator('.learn')
+  root.locator('select[aria-label="Training section"]').wait_for()
+  t.wait_for_function('window.recruitLessons?.length===42')
+  assert t.evaluate('typeof reviewFiles')=='undefined'
+  viewed=set()
+  for n in range(1,22):
+   section=str(n).zfill(2)
+   root.get_by_label('Training section').select_option(section)
+   assert root.get_by_text('Start section quiz').is_disabled()
+   for suffix in 'AB':
+    code=section+suffix
+    root.locator('button').filter(has_text=code+' •').first.click()
+    t.wait_for_function("document.querySelector('.learn img')?.naturalWidth>400")
+    assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),code
+    videos=root.locator('video')
+    for j in range(videos.count()):
+     video=videos.nth(j)
+     title=video.evaluate('v=>v.parentElement.firstChild.textContent')
+     if title in viewed:continue
+     video.evaluate('v=>{v.parentElement.open=true;v.muted=true}')
+     t.wait_for_function("i=>document.querySelectorAll('.learn video')[i].readyState>=2",arg=j)
+     video.evaluate('v=>v.play()')
+     t.wait_for_function("i=>{const v=document.querySelectorAll('.learn video')[i];return v.currentTime>0 && v.textTracks[0].cues?.length>0}",arg=j)
+     video.evaluate('v=>v.pause()')
+     viewed.add(title)
+    root.locator('textarea').fill('Synthetic class response')
+    root.locator('input[type=checkbox]').check()
+    root.get_by_text('Record lesson completion').click()
+   root.get_by_text('Start section quiz').click()
+   root.locator('input[type=radio]').first.check()
+   root.get_by_text('Submit quiz for grading').click()
+   root.get_by_text('Retake section quiz').wait_for()
+  with t.expect_download() as dl:root.get_by_text('Export section results and answers').click()
+  assert dl.value.path().read_text().count('Example prompt')>=21
+  assert len(viewed)==41,len(viewed)
+  assert not errors,errors[:3]
+  print(role,w,'42 lessons, 21 quizzes, 41 videos with captions',flush=True)
+  t.close()
