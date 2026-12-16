@@ -53,3 +53,16 @@ for(let n=0;n<4;n++){
   else assert.equal(topics.size,new Set(recruitLessons.flatMap(l=>l.concepts.filter(c=>c.tag===tag).map(c=>c.title))).size)
  }
 }
+// Digital teaching assignments may differ from printed binder index entries.
+for(const code of ['15A','15B','16A','16B']){
+ const lesson=recruitLessons.find(l=>l.code===code)
+ assert.deepEqual(lesson.skills,master.lessons.find(l=>l.code===code).skills)
+ const other=recruitLessons.find(l=>l.code===code.slice(0,2)+(code.endsWith('A')?'B':'A'))
+ assert(lesson.skills.every(k=>!other.skills.includes(k)))
+}
+assert.deepEqual(master.sheets.filter(s=>s.Review.startsWith('Resolve')).map(s=>s.Key).sort(),['3-117','4-12','4-14','4-16'])
+for(const id of ['15-I.03','15-I.04','15-I.05','15-I.06']){
+ const row=reviewFiles['Blended completion matrix'].split('\n').find(r=>r.split(',')[1]===id)
+ assert(row?.includes('Requires supervised practical training')&&row.includes('Requires live-fire training'),id)
+}
+assert.equal(lines(staff+'/records.js','utf8'),lines(member+'/records.js','utf8'))

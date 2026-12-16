@@ -120,3 +120,17 @@ The Admin Dashboard displays shortcuts for pending certificates, new requests an
 In Lessons & quizzes, Continue prioritizes open attempts, then unfinished lessons, feedback and quizzes in section order. All 21 sections • Progress and results opens the section list and Print knowledge progress. This report identifies the selected learner and summarizes submitted attempts, latest grades and knowledge review status. It excludes answers, hours and practical credit. A retest after a passing grade prompts for confirmation because a newly submitted score requires a fresh review. Staff switching learners retain the previous learner and records if the next request fails.
 
 Local synthetic checks cover the cards, filtering, section navigation, canceled retests, report output and recovery from a failed history request. No member records or department procedures changed.
+
+## Safety instruction review
+
+The [certification manual linked by SFFMA](https://www.sffmatx.org/s/2025_03_Manual-75wd.pdf) matched the March 2025 source file used in this build byte for byte. The [National Fallen Firefighters Foundation](https://www.firehero.org/fire-service-resources/until-everyone-goes-home/) lists the original sixteen initiatives referenced by 16-I.11. This review did not establish whether subsequent bulletins change other requirements.
+
+| Lessons | Instruction added or clarified |
+|---|---|
+| 01A | SOP 110 reporting, assignment limits and department recruit period |
+| 02A and 02B | SOP 133 authorization, ordinary access, supervision, air movement, egress and reporting |
+| 15A and 15B | Planned exercises versus actual incidents, performance evidence, interior command and pressurized gas distinction |
+| 16A and 16B | Roadway clothing, team protection, Mayday and PASS roles, original 16 initiatives and near-miss example |
+| 18A and 18B | SOP 114 clearance, four respiratory settings, PPE care, readiness, replacement versus recharging and rescue considerations |
+
+The digital lesson placements split duplicated safety and live-fire station lists by subject. Printed binder indices remain historical references. Ground cover is introduced in 15A and evaluated through section 17. The staff Safety evidence limits export flags 13 objectives including voltage-specific guidance, live-fire flow requirements, disputed sheet identifiers and limits of related evidence. The four existing holds remain. Section 15 flags for 15-I.03 through 15-I.06 are conservative planning controls. No new credit, grades or practical approvals were issued. The new self-checks are formative. The graded bank, prerecorded narration and printed manuals have not been revised in this pass.

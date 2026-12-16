@@ -35,6 +35,29 @@ files['Assessment Inventory']=export(inventory)
 files['Section quiz inventory']=export([dict(Section=str(i).zfill(2),Lessons=f'{i:02}A + {i:02}B',ItemIDs=', '.join(r['Item'] for r in reg if r['Tag'].startswith(f'{i:02}-')),Additional='Section tags only • randomized order',PassPercent=80,Approval='Knowledge only. Controlled training documented separately.')for i in range(1,22)])
 pages={i:(R/(str(i)+'.txt')).read_text().split('\f')for i in [1,3,4]}
 sections=d['lessons']
+# Preserve original Binder metadata. The online placement is task-specific.
+placements={
+ '16A':['3-180','3-184','3-186'],
+ '16B':['3-171','3-173','3-175','3-177','3-182'],
+ '15A':['3-105','3-107','3-109','3-111','3-113','3-115'],
+ '15B':['4-12','4-14','4-16']
+}
+for l in sections:
+ if l['code'] in placements:l['skills']=placements[l['code']]
+assert {s['Key']for s in d['sheets']}-{k for l in sections for k in l['skills']}=={'3-117'}
+limits={
+ '15-I.01':'Confirm governing edition, prerequisites and minimum flow per line with coordinator before exercise.',
+ '15-I.02':'Document each required scenario and role. Elevation alone cannot prove room count. Resolve I-7 numbering.',
+ '15-II.09':'Interior command and coordination. Confirm sheet by task and JPR before release.',
+ '15-II.10':'Pressurized gas container. Confirm sheet by task and JPR before release.',
+ '16-I.10':'Verify electrical clearance and application distances against authorized voltage-specific guidance.',
+ '18-I.02':'Manual cites PPE I-3. PPE I-1 inspection alone cannot establish post-use care.',
+ '18-I.12':'PPE inspection alone cannot establish SCBA readiness. Check SCBA I-2 and model instructions.',
+ '18-I.13':'Cylinder replacement is not recharging. Require separate observed performance.',
+ '18-I.17':'Mayday manual activation alone cannot demonstrate every PASS mode. Review operational checks.'
+}
+for i in range(3,7):limits[f'15-I.{i:02}']='Require separate evidence within the planned live-fire program. Do not infer performance from another station.'
+
 study=[];matrix=[]
 primary={o['id']:o for o in d['objectives'] if not o['id'].startswith('HM')}
 assert len(primary)==318 and len(notes)==109
@@ -78,8 +101,8 @@ def add(o=None,s=None):
  external=bool(o and key.startswith('HM'))
  related=[s]if s else [v for v in d['sheets']if key in v['Objectives'].split(' | ')]
  modules=o['modules'] if o else [s['Module']]
- practical=bool(s or o['practical'] or related)
- live=bool(any(t['live'] for t in related) or (o and key in ['15-II.09','15-II.10','15-I.02']))
+ practical=bool(s or o['practical'] or related or key in ['15-I.03','15-I.04','15-I.05','15-I.06'])
+ live=bool(any(t['live'] for t in related) or (o and key in ['15-II.09','15-II.10','15-I.02','15-I.03','15-I.04','15-I.05','15-I.06']))
  concepts=[c for c in cards if key in c['ids']]
  items=[q['Item'] for q in reg if key in q['Objectives'].split()]
  source=(o['page'] if o else s['PDF'])
@@ -89,12 +112,14 @@ def add(o=None,s=None):
  if live:status.append('Requires live-fire training')
  if external:status.append('Requires external coursework')
  gap=o['gap'] if o else s['Review']+' • Verify all substeps, critical criteria, equipment and scoring against original'
+ if key in limits:gap+=' • '+limits[key]
  if not items:gap+=' • Direct item evidence outstanding'
  matrix.append(dict(Level=o['level'] if o else s['Level'],Objective=key if o else s['Objectives'],Skill=' | '.join(t['ID']for t in related),SkillKeys=' '.join(t['Key']for t in related),Source='Manual March 2025 printed' if o else s['URL'],Page=source,Standard=o['standard'] if o else s['JPR'],Modules=' '.join(modules),Lessons=' '.join(l['code'] for l in lessons),Focus=o['description'] if o else s['Title'],Concepts=' | '.join(c['title']for c in concepts),ExplanationWords=sum(len(c['lesson'].split())for c in concepts) if o else len(s['explain'].split()),Equipment=s['gear'] if s else 'Verify local equipment and terminology',Media='Module video and captions • technical decode passed • accuracy and licenses require review' if not external else 'External verification',QuestionIDs=' '.join(items),Delivery=' '.join(delivery),Practical=practical,LiveFire=live,SOP=' | '.join(sorted(set(a for l in lessons for a in l['sops']))),External='Approved provider and equivalency review required' if external else 'See certification checklist',Credit='No independent credit. Policy 005 and coordinator review.',Validation=' | '.join(status),Outstanding=gap))
 for o in d['objectives']:add(o=o)
 for s in d['sheets']:add(s=s)
 files['Instructional step index']=export([dict(Skill=s['ID'],Reference=s['Key'],PDFPage=x['page'],Group=x['group'],Step=x['label'],Row=x['ref'],Source=s['URL'],Review='Check criteria, subparts and scoring in original') for s in d['sheets'] for x in s['rubric']])
 files['Blended completion matrix']=export(matrix)
+files['Safety evidence limits']=export([dict(Objective=k,ManualPage=primary[k]['page'],Task=primary[k]['description'],Evidence=v)for k,v in limits.items()])
 files['Practical and live fire register']=export(matrix[-109:])
 files['Blended lesson inventory']=export([dict(Code=l['code'],Title=l['title'],Objectives=' '.join(l['ids']),Teaching=l['target'],Modules=' '.join(l['modules']),SkillPreparations=' '.join(l['skills']),Media='Recruit PDF '+str(l['recruit'])+' and captioned module videos')for l in study])
 light=load(P/'station.js','stationData')

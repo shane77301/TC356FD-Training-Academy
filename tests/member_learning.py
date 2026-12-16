@@ -52,6 +52,17 @@ with sync_playwright() as p:
     assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),code
     assert root.locator('summary').filter(has_text='Action Training Systems').count()==1
     assert root.locator('.supervision').count()==1
+    if code=='01A' or section in ('02','15','16','18'):
+     check=root.locator('.tcSafety')
+     assert check.count()==1
+     check.locator('summary').first.click()
+     assert len(check.locator('details p').first.inner_text())>75
+     assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    if code=='16B':assert check.locator('ol li').count()==16
+    if section=='16':
+     skills=root.locator('.supervision li').all_text_contents()
+     assert any('Mayday' in x for x in skills)==(suffix=='B')
+     assert any('Lighting' in x for x in skills)==(suffix=='A')
     assert 'quiz pass records knowledge only' in root.locator('.supervision').inner_text()
     root.locator('.teachback summary').click()
     assert len(root.locator('.teachback details p').inner_text())>100
