@@ -32,14 +32,15 @@ with sync_playwright() as p:
    assert t.locator('#outside a').count()==12
    for i,correct in enumerate([2,1,3,2,3,1,2,3,1,2]):
     card=t.locator('#list details').nth(i)
-    card.locator('summary').click()
+    if i==0:card.locator('summary').click()
     if not i:
      card.locator('input').first.check()
-     card.locator('button').click()
+     card.get_by_text('Check answer',exact=True).click()
      card.get_by_text('Review the lesson above and try again.').wait_for()
     card.locator('input').nth(correct-1).check()
-    card.locator('button').click()
+    card.get_by_text('Check answer',exact=True).click()
     card.get_by_text('Correct. Knowledge check saved.').wait_for()
+    if i<9:card.get_by_text('Continue to lesson',exact=False).click()
    t.get_by_text('10 of 10 knowledge checks passed').wait_for()
    t.fill('#filter','133')
    t.locator('#procedures summary:visible').click()

@@ -47,7 +47,27 @@ with sync_playwright() as p:
     code=section+suffix
     assert code in root.locator('.studySummary button').inner_text()
     if suffix=='A':root.locator('.studySummary button').click()
-    else:root.locator('button').filter(has_text=code+' •').first.click()
+    else:root.get_by_text('Continue to lesson '+code,exact=True).click()
+    def advance(dest):
+     root.evaluate('''(root,sel)=>{
+      for(let i=0;i<60;i++){
+       const pages=[...root.querySelectorAll('.walkPage:not([hidden])')]
+       if(pages.length!==1||document.documentElement.scrollWidth>innerWidth)throw Error('layout '+sel)
+       if(pages[0].querySelector(sel))return
+       const next=root.querySelector('.walkNext')
+       if(!next)throw Error('No next step for '+sel)
+       next.click()
+      }
+      throw Error('too many steps')
+     }''',dest)
+    if code=='01A':
+     root.get_by_text('Continue →',exact=True).click()
+     root.get_by_text('← Back',exact=True).click()
+     root.get_by_text('Continue →',exact=True).click()
+     root.get_by_text('Leave lesson',exact=True).click()
+     root.locator('.studySummary button').click()
+     assert root.locator('.walkHeader strong').inner_text().startswith('Step 2 of')
+    advance('.readGuide')
     guide=root.locator('.readGuide')
     guide.wait_for()
     assert not root.locator('img[alt*="illustrated recruit"]').count()
@@ -59,6 +79,7 @@ with sync_playwright() as p:
     assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),code
     assert root.locator('summary').filter(has_text='Action Training Systems').count()==1
     assert root.locator('.supervision').count()==1
+    advance('.tcSafety')
     check=root.locator('.tcSafety')
     assert check.count()==1
     check.locator('summary').first.click()
@@ -66,7 +87,7 @@ with sync_playwright() as p:
     assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
     if code=='16B':assert check.locator('ol li').count()==16
     if section in ('04','06','10'):
-     assert 'Supervised hands-on' in root.locator('.supervision').inner_text()
+     assert 'Supervised hands-on' in root.locator('.supervision').first.text_content()
     if code in ('06B','10A','10B'):
      field=check.locator('input')
      field.fill('999')
@@ -79,9 +100,11 @@ with sync_playwright() as p:
      skills=root.locator('.supervision li').all_text_contents()
      assert any('Mayday' in x for x in skills)==(suffix=='B')
      assert any('Lighting' in x for x in skills)==(suffix=='A')
-    assert 'quiz pass records knowledge only' in root.locator('.supervision').inner_text()
+    assert 'quiz pass records knowledge only' in root.locator('.supervision').first.text_content()
+    advance('.teachback')
     root.locator('.teachback summary').click()
     assert len(root.locator('.teachback details p').inner_text())>100
+    advance('video')
     videos=root.locator('video')
     for j in range(videos.count()):
      video=videos.nth(j)
@@ -93,10 +116,11 @@ with sync_playwright() as p:
      t.wait_for_function("i=>{const v=document.querySelectorAll('.learn video')[i];return v.currentTime>0 && v.textTracks[0].cues?.length>0}",arg=j)
      video.evaluate('v=>v.pause()')
      viewed.add(title)
+    advance('form')
     root.locator('form textarea').fill('Synthetic class response')
     root.locator('input[type=checkbox]').check()
     root.get_by_text('Record lesson completion').click()
-   root.get_by_text('Start section quiz').click()
+   root.get_by_text('Continue to section quiz',exact=True).click()
    assert root.locator('legend').first.inner_text()=='1. Example prompt'
    assert root.locator('input[type=radio]').first.bounding_box()['width']<=24
    root.locator('input[type=radio]').first.check()

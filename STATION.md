@@ -172,3 +172,10 @@ The file retains draft passages in 111, 112, 115, 116, 119, 120 and 121. The dri
 Both protected editions use readable.js instead of showing full-page binder thumbnails inside lessons. Pages 11–94 of the supplied recruit manual provide the diagram labels, four station tasks and three review questions per lesson. Lettered diagrams use numbered keys or wrapping text cards. Practice is separate from the instructor evaluation record. Keep the original printable PDFs intact.
 
 After unpacking both trees outside Git, run tests/guide_readability.py for guide layouts with 16–24px root text. Run tests/member_learning.py and tests/projtest.py with the local server on port 8766 for integrated checks. Verify with tests/materials.py, tests/junior.py, tests/revision133.py and tests/pausedtest.py. Browser tests use synthetic accounts.
+
+### Step-by-step lessons and instructor guides
+The protected walk.js files paginate recruit and classroom lessons. Position is local to the account, mode, device and lesson. The bookmark stores no quiz answers or personal reflections. A knowledge pass uses the existing graded result and threshold. Attendance, evidence, instructor review and hands-on checks remain separate.
+
+Open the instructor course library or Station Classroom, then Find a practical. Search by lesson code, title, skill identifier or module. The guide shows setup, demonstration, observation criteria and recordkeeping. Use the private member records screen for sign-off. The projector does not collect member records. Run tests/practical_guides.py against unlocked operator fixtures for both editions.
+
+Four references represent three live-fire topics. The March 2025 certification manual PDF pp. 47–48 uses FF I–7, FF II–1 (gas) and FF II–2 (interior). Suppression PDF pp. 117, 119 and 121 lists ignitable liquid, gas and interior under those numbers. The standalone FF II PDF pp. 12, 14 and 16 uses FF II–1, –2 and –3 respectively. Both ignitable liquid sheets cite 5.3.1 despite different levels. Keep these references discussion-only pending coordinator resolution.

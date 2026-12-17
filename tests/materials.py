@@ -49,13 +49,23 @@ with sync_playwright() as p:
   t.evaluate("academyNavigate('lesson-entry')")
   t.wait_for_timeout(150)
   t.locator('.stepRail button').filter(has_text='02A').first.evaluate('e=>e.click()')
-  t.locator('.stage .readGuide svg').wait_for()
+  if w!=390:t.get_by_text('Start from beginning',exact=True).click()
+  def advance(sel):
+   t.locator('.stage').evaluate('''(stage,sel)=>{
+     while(!stage.querySelector('.walkPage:not([hidden]) '+sel)){
+      const b=stage.querySelector('.walkNext')
+      if(!b)throw Error('Missing '+sel)
+      b.click()
+     }
+   }''',sel)
+  advance('textarea[placeholder^="Describe one observation"]')
   t.route('https://player.vimeo.com/**',lambda r:r.fulfill(body=Path('../source/media/entry.mp4').read_bytes(),content_type='video/mp4'))
   t.locator('.stage summary').filter(has_text='Action Training Systems').click()
   t.locator('.stage button').filter(has_text='Watch • Forcible Entry').click()
   t.wait_for_function("document.querySelector('.stage video')?.readyState>=2")
   t.locator('.stage button').filter(has_text='Compare with the lesson').click()
   t.get_by_text('Record an observation before comparing.').wait_for()
+  advance('.readGuide svg')
   t.get_by_text('Practice page',exact=True).click()
   assert t.locator('.stage .readGuide li:visible').count()>=7
   t.wait_for_timeout(200)
