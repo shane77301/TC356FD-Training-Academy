@@ -7,7 +7,7 @@ cipher=AESGCM(bytes.fromhex(Path(keyfile).read_text().strip()))
 src=Path(folder).resolve()
 root=Path(__file__).resolve().parent
 assert root!=src and root not in src.parents
-vault=root/('classroom' if sys.argv[4:]==['classroom'] else 'locked')
+vault=root/('junior' if sys.argv[4:]==['junior'] else 'classroom' if sys.argv[4:]==['classroom'] else 'locked')
 if mode=='unpack':
  for f in vault.rglob('*.bin'):
   name=f.relative_to(vault).as_posix()[:-4]

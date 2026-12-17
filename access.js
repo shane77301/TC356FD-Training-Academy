@@ -29,11 +29,16 @@ async function displayLogo(file){
  if(prev.startsWith('blob:'))URL.revokeObjectURL(prev)
 }
 displayLogo();
-const username=()=>((el('first').value.trim()[0]||'')+el('last').value.trim()).toLowerCase().replace(/[^a-z0-9]/g,'');el('first').oninput=el('last').oninput=()=>el('username').value=username();el('register').onsubmit=async e=>{e.preventDefault();if(el('regpass').value!==el('confirm').value)return status('Passwords do not match');const email=el('regemail').value.trim().toLowerCase();const {data,error}=await db.auth.signUp({email,password:el('regpass').value});if(error)return status(error.message);if(!data.session){el('regpass').value=el('confirm').value='';return status('Check your inbox for a confirmation link, then sign in and complete your department profile. Existing members can sign in or reset their password.')}const result=await db.from('registration_profiles').insert({user_id:data.user.id,first_name:el('first').value.trim(),last_name:el('last').value.trim(),dob:el('dob').value,unit_number:el('unit').value.trim(),username:username(),email});el('regpass').value=el('confirm').value='';if(result.error)return status(result.error.message);el('register').hidden=true;dashboard()};
+const username=()=>((el('first').value.trim()[0]||'')+el('last').value.trim()).toLowerCase().replace(/[^a-z0-9]/g,'');el('first').oninput=el('last').oninput=()=>el('username').value=username();el('register').onsubmit=async e=>{e.preventDefault();if(el('regpass').value!==el('confirm').value)return status('Passwords do not match');const email=el('regemail').value.trim().toLowerCase();const {data,error}=await db.auth.signUp({email,password:el('regpass').value,options:{data:{program:el('program').value}}});if(error)return status(error.message);if(!data.session){el('regpass').value=el('confirm').value='';return status('Check your inbox for a confirmation link, then sign in and complete your department profile. Existing members can sign in or reset their password.')}const result=await db.from('registration_profiles').insert({user_id:data.user.id,program:el("program").value,first_name:el('first').value.trim(),last_name:el('last').value.trim(),dob:el('dob').value,unit_number:el('unit').value.trim(),username:username(),email});el('regpass').value=el('confirm').value='';if(result.error)return status(result.error.message);el('register').hidden=true;dashboard()};
 function line(parent,t){const p=document.createElement('p');p.textContent=t;parent.append(p)}
 async function dashboard(){const {data:{user}}=await db.auth.getUser();const panel=el('memberpanel');panel.replaceChildren();el('login').hidden=!!user;el('registerToggle').hidden=!!user;el('reset').hidden=!!user;if(user){window.removeEventListener('hashchange',chooseRegistration);el('register').hidden=true}if(!user){chooseRegistration();me=null;window.academyMember?.('guest');return;}const {data:m,error}=await db.from('members').select('*').eq('id',user.id).maybeSingle();me=m;const logout=document.createElement('button');logout.textContent='Sign out';logout.onclick=async()=>{await db.auth.signOut();location.replace('./#login');location.reload()};panel.append(logout);if(error){status('Unable to load member record: '+error.message);return}if(!m){
- const {data:profile,error:profileError}=await db.from('registration_profiles').select('user_id').eq('user_id',user.id).maybeSingle();
+ const {data:profile,error:profileError}=await db.from('registration_profiles').select('user_id,program,junior_approved').eq('user_id',user.id).maybeSingle();
  if(profileError)return status(profileError.message);
+ if(profile?.program==='junior' && profile.junior_approved){
+  const {data:key,error}=await db.rpc('junior_material_key')
+  if(error||!key)return status('Unable to verify junior access. Reload to retry.')
+  try{return await unlock(key,user.id,true)}catch{return status('Junior lessons unavailable. Reload to retry.')}
+ }
  if(!profile){
   const form=document.createElement('form');
   const fields={};
@@ -42,6 +47,11 @@ async function dashboard(){const {data:{user}}=await db.auth.getUser();const pan
    const label=document.createElement('label');label.textContent=title;
    const field=fields[k]=document.createElement('input');field.required=true;field.type=k==='dob'?'date':'text';label.append(field);form.append(label)
   }
+  const program=el('program').parentElement.cloneNode(true);
+  fields.program=program.querySelector('select');fields.program.removeAttribute('id');
+  fields.program.value=user.user_metadata?.program||'';
+  fields.program.disabled=fields.program.value==='junior';
+  form.append(program);
   const submit=document.createElement('button');submit.textContent='Request approval';form.append(submit);
   form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;
    const input=Object.fromEntries(Object.entries(fields).map(([k,x])=>[k,x.value.trim()]));
@@ -59,28 +69,28 @@ if(!m||!m.active){status('Account awaiting department approval.');const retry=do
 }
 let recovering=location.hash.includes('type=recovery')||location.hash.includes('type=invite');function showRecovery(){recovering=true;el('account').hidden=false;el('newpass').hidden=false;el('login').hidden=true;el('registerToggle').hidden=el('register').hidden=el('reset').hidden=true;status('Choose a new password of at least 12 characters.')}db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'||(recovering&&event==='SIGNED_IN'))showRecovery()});el('reset').onclick=async()=>{const email=el('email').value.trim();if(!email){status('Enter your email address first.');return}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});status(error?error.message:'If eligible, check your email for a password reset link.')};el('newpass').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.updateUser({password:el('newpassword').value});if(error){status(error.message);return}recovering=false;el('newpassword').value='';el('newpass').hidden=true;history.replaceState(null,'',location.pathname);dashboard()};el('login').onsubmit=async e=>{e.preventDefault();const button=el('login').querySelector('button');if(button.disabled)return;button.disabled=true;try{status('Signing in…');const {error}=await db.auth.signInWithPassword({email:el('email').value,password:el('password').value});el('password').value='';if(error)status(error.message);else {if(!location.hash)history.replaceState(null,'','#memberpanel');dashboard().catch(()=>status('Unable to open the academy. Refresh and try again.'))}}finally{button.disabled=false}};if(recovering)showRecovery();else dashboard().catch(()=>status('Unable to open the academy. Refresh and try again.'));
 
-function unlock(hex,id){
- if(!window.tcOpening)window.tcOpening=openAcademy(hex,id).catch(error=>{
+function unlock(hex,id,junior=false){
+ if(!window.tcOpening)window.tcOpening=openAcademy(hex,id,junior).catch(error=>{
    window.tcOpening=null
    throw error
  })
  return window.tcOpening
 }
-async function openAcademy(hex,id){
+async function openAcademy(hex,id,junior){
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(hex.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt'])
  const decode=new TextDecoder()
  async function read(path){
-   const response=await fetch((projector?'classroom/':'locked/')+path+'.bin')
+   const response=await fetch((junior?'junior/':projector?'classroom/':'locked/')+path+'.bin')
    if(!response.ok)throw Error('Material unavailable')
    const bytes=new Uint8Array(await response.arrayBuffer())
    return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:new TextEncoder().encode(path)},key,bytes.slice(12))
  }
- const manual=location.pathname.includes('manual')
+ const manual=!junior&&location.pathname.includes('manual')
  const page=manual?'manual.html':'index.html'
  let html=decode.decode(await read(page))
  const urls={}
  const names=[...html.matchAll(/<script src="([^"?]+)(?:[^"]*)"/g)].map(m=>m[1])
- if(!manual)names.push('TC356-training-sources.pdf')
+ if(!manual&&!junior)names.push('TC356-training-sources.pdf')
  await Promise.all(names.map(async name=>{
    const content=await read(name)
    urls[name]=URL.createObjectURL(new Blob([content],{type:name.endsWith('.js')?'text/javascript':'application/pdf'}))
@@ -106,7 +116,7 @@ async function openAcademy(hex,id){
    if(busy||document.hidden)return
    busy=true
    try{
-     const {data}=await db.rpc(projector?'station_material_key':'academy_material_key')
+     const {data}=await db.rpc(junior?'junior_material_key':projector?'station_material_key':'academy_material_key')
      if(data!==hex)window.lockAcademy()
    }catch{window.lockAcademy()}finally{busy=false}
  }

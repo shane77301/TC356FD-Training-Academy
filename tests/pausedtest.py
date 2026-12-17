@@ -19,7 +19,7 @@ with sync_playwright() as p:
   mock="""export function createClient(){
   const user={full_name:'Test',id:'mock',email:'mock@example.invalid'}
   const chain={upsert(){return this},select(){return this},eq(){return this},neq(){return this},order(){return this},maybeSingle(){return {data:{active:ACTIVE,full_name:'Test',role:'ROLE',id:'mock'}}},data:[]}
-  return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({download:async()=>({data:new Blob(['synthetic'])}),getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from:k=>k==='external_training_records'?{...chain,data:[{id:'one',object_path:'peer/test.pdf',user_id:'peer',title:'Example ICS',provider:'Example',status:'pending',completed_on:'2026-09-01',hours:null},{id:'two',user_id:'peer',title:'Example TIM',provider:'Sample',status:'verified',completed_on:'2026-09-01',hours:null}]}:k==='members'?{...chain,data:[{id:'peer',full_name:'Sample Learner',role:'firefighter',active:true}]}:k==='courses'?{...chain,data:COURSES}:chain,rpc:async n=>({data:n==='academy_owner_access'?true:'KEY'})}
+  return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({download:async()=>({data:new Blob(['synthetic'])}),getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from:k=>k==='registration_profiles'?{...chain,data:[{program:'junior',username:'testjr',user_id:'junior1'},{program:'junior',username:'activejr',user_id:'junior2',junior_approved:true}]}:k==='external_training_records'?{...chain,data:[{id:'one',object_path:'peer/test.pdf',user_id:'peer',title:'Example ICS',provider:'Example',status:'pending',completed_on:'2026-09-01',hours:null},{id:'two',user_id:'peer',title:'Example TIM',provider:'Sample',status:'verified',completed_on:'2026-09-01',hours:null}]}:k==='members'?{...chain,data:[{id:'peer',full_name:'Sample Learner',role:'firefighter',active:true}]}:k==='courses'?{...chain,data:COURSES}:chain,rpc:async n=>({data:n==='academy_owner_access'?true:'KEY'})}
   }""".replace('ROLE',role).replace('ACTIVE',str(active).lower()).replace('COURSES',json.dumps([dict(id=k,title=k) for k in ['external']])).replace('KEY',open('../.material').read())
   t.route('https://cdn.jsdelivr.net/**',lambda route:route.fulfill(body=mock,content_type='application/javascript'))
   t.goto(url+'?mock='+role+'#lesson-hazmat',wait_until='domcontentloaded')
@@ -33,7 +33,7 @@ with sync_playwright() as p:
    assert t.locator('[data-certificate]:visible').count()==2
    t.locator('.commandSummary button').first.click()
    assert t.get_by_label('Certificate status').input_value()=='pending'
-   assert t.locator('.commandSummary b').all_text_contents()==['1','0','1']
+   assert t.locator('.commandSummary b').all_text_contents()==['1','1','1']
    t.get_by_label('Search certificates').fill('sample learner')
    t.get_by_label('Certificate status').select_option('pending')
    assert t.locator('[data-certificate]:visible').count()==1
@@ -44,6 +44,8 @@ with sync_playwright() as p:
    assert dl.value.path().read_text()=='synthetic'
    assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
    t.get_by_text('Add New Member & registrations',exact=True).click()
+   t.get_by_text('Approve junior testjr',exact=True).wait_for()
+   t.get_by_text('Pause junior access for activejr',exact=True).wait_for()
    t.get_by_text('Add New Member',exact=True).click()
    t.get_by_label('New member email').fill('qa@example.invalid')
    t.evaluate("""()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent==='Refresh requests');for(let i=0;i<5;i++)b.onclick()}""")
