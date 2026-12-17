@@ -162,3 +162,8 @@ Registration requires a program selection. The owner handles junior requests und
 
 ### Certificate review
 Staff start in Pending review. Accept & file saves the existing verified decision with notes and reviewer information. Accepted certificates by member groups verified records by user ID, including previous verifications. These are virtual folders. Storage paths and member ownership do not change. Use the status filter to find returned or all records. Reviewers cannot accept their own submissions.
+
+### TC356 SOP manual, Revision 133 • 2026-12-17
+The issued 48-page PDF replaces the earlier Word download in instructor resources. All three protected trees retain identical PDF bytes. Run tests/revision133.py with local port 8766 and operator keys outside Git. It compares normalized procedure text against each PDF page span (table word order varies in 120 and 128, so check row associations separately). Procedure numbering follows the supplied contents page. Earlier SOG numbers 117, 119, 127 and 128 are SOPs in this edition. The question migration changes prompt references only.
+
+The file retains draft passages in 111, 112, 115, 116, 119, 120 and 121. The drill percentage is unspecified. Procedure 133 has no effective date and lists Chief approval pending. Preserve source annotations until a reconciled edition is supplied. Use ongoing evaluation under 131 and 132. The prior 90-day provision is absent. The previous revision remains recoverable under pre-rev133-d7f3336.
