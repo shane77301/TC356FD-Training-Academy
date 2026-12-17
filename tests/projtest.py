@@ -43,6 +43,19 @@ with sync_playwright() as p:
     let result=[]
     for(let i=0;i<document.querySelectorAll('.stepRail button').length;i++){
      document.querySelectorAll('.stepRail button')[i].click()
+     const stage=document.querySelector('.stage')
+     for(const el of stage.querySelectorAll('button,summary,p,h2,h3,li,legend,label,td,th,strong,span,svg text')){
+      const r=el.getBoundingClientRect()
+      if(!r.width||!r.height)continue
+      if(el.ownerSVGElement){
+       const bounds=el.ownerSVGElement.getBoundingClientRect()
+       if(r.left<bounds.left-1||r.right>bounds.right+1||r.top<bounds.top-1||r.bottom>bounds.bottom+1||r.left< -1||r.right>innerWidth+1)result.push([key,i,'SVG bounds',el.textContent])
+       continue
+      }
+      if(r.left < -1 || r.right>innerWidth+1 || (el.clientWidth&&el.scrollWidth>el.clientWidth+2) || (el.clientHeight&&el.scrollHeight>el.clientHeight+2)){
+        result.push([key,i,el.tagName,el.textContent.slice(0,22)]);break
+      }
+     }
      if(!document.querySelector('.stage h2')||document.documentElement.scrollWidth>innerWidth)result.push([key,i])
     }return result}""",key))
   print(role,len(keys),total,overflow[:16],len(errors),errors[:5],flush=True)

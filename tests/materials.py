@@ -49,7 +49,7 @@ with sync_playwright() as p:
   t.evaluate("academyNavigate('lesson-entry')")
   t.wait_for_timeout(150)
   t.locator('.stepRail button').filter(has_text='02A').first.evaluate('e=>e.click()')
-  t.wait_for_function("document.querySelector('.stage figure img')?.naturalWidth>400")
+  t.locator('.stage .readGuide svg').wait_for()
   t.route('https://player.vimeo.com/**',lambda r:r.fulfill(body=Path('../source/media/entry.mp4').read_bytes(),content_type='video/mp4'))
   t.locator('.stage summary').filter(has_text='Action Training Systems').click()
   t.locator('.stage button').filter(has_text='Watch • Forcible Entry').click()
@@ -57,6 +57,7 @@ with sync_playwright() as p:
   t.locator('.stage button').filter(has_text='Compare with the lesson').click()
   t.get_by_text('Record an observation before comparing.').wait_for()
   t.get_by_text('Practice page',exact=True).click()
+  assert t.locator('.stage .readGuide li:visible').count()>=7
   t.wait_for_timeout(200)
   assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
   assert not errors,errors[:2]

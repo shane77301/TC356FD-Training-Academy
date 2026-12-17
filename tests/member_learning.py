@@ -48,7 +48,14 @@ with sync_playwright() as p:
     assert code in root.locator('.studySummary button').inner_text()
     if suffix=='A':root.locator('.studySummary button').click()
     else:root.locator('button').filter(has_text=code+' •').first.click()
-    t.wait_for_function("document.querySelector('.learn img')?.naturalWidth>400")
+    guide=root.locator('.readGuide')
+    guide.wait_for()
+    assert not root.locator('img[alt*="illustrated recruit"]').count()
+    if suffix=='A':assert guide.locator('svg,.commandMap').count()==1
+    guide.get_by_text('Practice page',exact=True).click()
+    assert guide.locator('li:visible').count()>=7
+    assert guide.evaluate('e=>[...e.querySelectorAll("li,p,strong,span,button")].every(x=>x.scrollWidth<=x.clientWidth+1&&parseFloat(getComputedStyle(x).fontSize)>=16)')
+    guide.get_by_text('Hide practice page').click()
     assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),code
     assert root.locator('summary').filter(has_text='Action Training Systems').count()==1
     assert root.locator('.supervision').count()==1
