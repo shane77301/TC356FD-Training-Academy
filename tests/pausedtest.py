@@ -18,8 +18,9 @@ with sync_playwright() as p:
   active=True
   mock="""export function createClient(){
   const user={full_name:'Test',id:'mock',email:'mock@example.invalid'}
+  const certs=[{id:'one',object_path:'peer/test.pdf',user_id:'peer',title:'Example ICS',provider:'Example',status:'pending',completed_on:'2026-09-01',hours:null},{id:'two',user_id:'peer',title:'Example TIM',provider:'Sample',status:'verified',completed_on:'2026-09-01',hours:null}]
   const chain={upsert(){return this},select(){return this},eq(){return this},neq(){return this},order(){return this},maybeSingle(){return {data:{active:ACTIVE,full_name:'Test',role:'ROLE',id:'mock'}}},data:[]}
-  return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({download:async()=>({data:new Blob(['synthetic'])}),getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from:k=>k==='registration_profiles'?{...chain,data:[{program:'junior',username:'testjr',user_id:'junior1'},{program:'junior',username:'activejr',user_id:'junior2',junior_approved:true}]}:k==='external_training_records'?{...chain,data:[{id:'one',object_path:'peer/test.pdf',user_id:'peer',title:'Example ICS',provider:'Example',status:'pending',completed_on:'2026-09-01',hours:null},{id:'two',user_id:'peer',title:'Example TIM',provider:'Sample',status:'verified',completed_on:'2026-09-01',hours:null}]}:k==='members'?{...chain,data:[{id:'peer',full_name:'Sample Learner',role:'firefighter',active:true}]}:k==='courses'?{...chain,data:COURSES}:chain,rpc:async n=>({data:n==='academy_owner_access'?true:'KEY'})}
+  return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({download:async()=>({data:new Blob(['synthetic'])}),getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from:k=>k==='registration_profiles'?{...chain,data:[{program:'junior',username:'testjr',user_id:'junior1'},{program:'junior',username:'activejr',user_id:'junior2',junior_approved:true}]}:k==='external_training_records'?{...chain,data:certs,update(values){return {eq(key,id){return {eq(k,state){return {select(){const item=certs.find(c=>c.id===id&&c.status===state);if(item)Object.assign(item,values);return {data:item?[item]:[]}}}}}}}}}:k==='members'?{...chain,data:[{id:'peer',full_name:'Sample Learner',role:'firefighter',active:true}]}:k==='courses'?{...chain,data:COURSES}:chain,rpc:async n=>({data:n==='academy_owner_access'?true:'KEY'})}
   }""".replace('ROLE',role).replace('ACTIVE',str(active).lower()).replace('COURSES',json.dumps([dict(id=k,title=k) for k in ['external']])).replace('KEY',open('../.material').read())
   t.route('https://cdn.jsdelivr.net/**',lambda route:route.fulfill(body=mock,content_type='application/javascript'))
   t.goto(url+'?mock='+role+'#lesson-hazmat',wait_until='domcontentloaded')
@@ -30,7 +31,7 @@ with sync_playwright() as p:
    assert not t.get_by_text('Add New Member',exact=True).count()
    t.get_by_text('Admin Dashboard',exact=True).click()
    t.get_by_text('Certificate review • 1 pending').wait_for()
-   assert t.locator('[data-certificate]:visible').count()==2
+   assert t.locator('[data-certificate]:visible').count()==1
    t.locator('.commandSummary button').first.click()
    assert t.get_by_label('Certificate status').input_value()=='pending'
    assert t.locator('.commandSummary b').all_text_contents()==['1','1','1']
@@ -43,6 +44,17 @@ with sync_playwright() as p:
    assert dl.value.suggested_filename=='Sample_Learner-Example_ICS-2026-09-01.pdf'
    assert dl.value.path().read_text()=='synthetic'
    assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+   t.locator('[data-certificate]:visible textarea').fill('Checked provider and member')
+   t.get_by_text('Accept & file',exact=True).first.click()
+   t.get_by_text('No certificates awaiting review.').wait_for()
+   assert not t.locator('[data-certificate]:visible').count()
+   t.get_by_text('Accepted certificates by member',exact=True).click()
+   t.get_by_text('Sample Learner • 2 accepted',exact=True).click()
+   assert t.locator('.certificateFolder [data-certificate]:visible').count()==2
+   assert not t.locator('.certificateFolder').get_by_text('Accept & file').count()
+   assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+   t.get_by_text('Pending review',exact=True).click()
+   assert not t.locator('[data-certificate]:visible').count()
    t.get_by_text('Add New Member & registrations',exact=True).click()
    t.get_by_text('Approve junior testjr',exact=True).wait_for()
    t.get_by_text('Pause junior access for activejr',exact=True).wait_for()

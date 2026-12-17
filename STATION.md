@@ -159,3 +159,6 @@ Automated checks require each structural ID to occur in one primary lesson, at l
 
 ### Junior program
 Registration requires a program selection. The owner handles junior requests under Add New Member & registrations. Pausing access retains junior review passes. Junior registrations remain outside adult members and have a separate encryption key. Provision academy_private.junior_key once through private deployment tooling. Use package.py unpack/pack with the separate operator key, a folder outside this checkout and the fourth argument junior. Keep the junior SOP copy and optional links synchronized with the member edition. Keep topic numbers and junior_review answer positions aligned. Run tests/junior.sql inside a rollback transaction and tests/junior.py against localhost with the key at ../.junior. Junior checks are informational only.
+
+### Certificate review
+Staff start in Pending review. Accept & file saves the existing verified decision with notes and reviewer information. Accepted certificates by member groups verified records by user ID, including previous verifications. These are virtual folders. Storage paths and member ownership do not change. Use the status filter to find returned or all records. Reviewers cannot accept their own submissions.
