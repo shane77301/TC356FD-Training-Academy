@@ -182,3 +182,11 @@ Four references represent three live-fire topics. The March 2025 certification m
 
 ### Optional IFSTA review
 36 lesson-specific channel searches and original review prompts in each edition. These are discovery links only. Direct YouTube access returned 403 during development. No individual IFSTA clip has been verified or embedded. The publisher links to youtube.com/user/ifstafpp and describes the free Skills Videos feature at https://www.ifsta.org/shop/essentials-fire-fighting-7th-edition-app/75174. Sections 10, 11 and 17 have no added searches. Use tests/ifsta.py to check the encrypted bundles and layout. Confirm playback and review any specific clip before assigning it in the instructor library.
+
+## Individual requirement review
+
+In Lessons and quizzes, open Practice by requirement. The 111 parent objectives with lettered entries in the March 2025 manual have 512 separate explanation checks. Choose an item or use Next item. A projector response stays on the screen only. Signed-in learners record their own practice attempts. Existing graded section exams and completion rules remain unchanged.
+
+In Demonstrations & Sign-Offs choose the member, then Lettered requirements. Select the section and item. Totals use the latest practice response and latest signed decision independently. For an in-person review ask the member to explain their choice and a relevant hazard. Record the observation, sign and verify understanding or request a review. Correct an error with a new signed entry. Prior parent approvals do not backfill these decisions. Record hands-on performance on the separate skill record.
+
+The IDs follow the portal display convention. There is no portal synchronization. Confirm 02-I.02 with the coordinator before reporting. The manual on page 19 lists 4.5.1 A–B and a rope sheet for tool maintenance while the portal screenshot shows 4.3.4 A–B. Neither reference automatically awards a skill.
