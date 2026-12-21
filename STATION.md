@@ -190,3 +190,11 @@ In Lessons and quizzes, open Practice by requirement. The 111 parent objectives 
 In Demonstrations & Sign-Offs choose the member, then Lettered requirements. Select the section and item. Totals use the latest practice response and latest signed decision independently. For an in-person review ask the member to explain their choice and a relevant hazard. Record the observation, sign and verify understanding or request a review. Correct an error with a new signed entry. Prior parent approvals do not backfill these decisions. Record hands-on performance on the separate skill record.
 
 The IDs follow the portal display convention. There is no portal synchronization. Confirm 02-I.02 with the coordinator before reporting. The manual on page 19 lists 4.5.1 A–B and a rope sheet for tool maintenance while the portal screenshot shows 4.3.4 A–B. Neither reference automatically awards a skill.
+
+## Station group quiz
+
+Admin Dashboard → Record group class & quiz. Instructors can also open Station Classroom → Station classroom • teach and take attendance. Select the module and Group progress. For full section completion explicitly confirm both lessons. For a partial class leave attendance only selected.
+
+Enter actual time, location, approvals, topics, credentials and how knowledge was checked. Select members by name. Full-section selections start pending. Mark individual retests with a remediation note before applying the pass button to the remaining pending names. Confirm each passing participant demonstrated at least 80% individually. A group answer alone is insufficient. Review the names and outcomes before saving. An instructor cannot include themselves. Record partial attendees separately.
+
+Each participant has a separate signed attendance record under the same session. Full-section instruction satisfies both lesson prerequisites. Classroom quiz outcomes appear in knowledge progress and its printout, separate from web scores. Online attempt history remains intact. Review hours independently. Practical, live-fire, objective approvals and certification remain separate. Return or void an incorrect entry before replacing it. Refresh records in any previously open progress view.

@@ -18,7 +18,7 @@ with sync_playwright() as p:
   mock="""export function createClient(){
   const user={full_name:'Test',id:'mock',email:'mock@example.invalid'}
   const chain={upsert(){return this},select(){return this},eq(){return this},neq(){return this},order(){return this},maybeSingle(){return {data:{active:ACTIVE,full_name:'Test',role:'ROLE',id:'mock'}}},data:[]}
-  return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from:k=>k==='tc356_evidence'&&'ROLE'==='admin'?{...chain,data:[{kind:'classroom',subject:'learner',actor:'mock',seq:1,topic:'Orientation',started:'2026-01-01',minutes:30,detail:{module:'accountability',assessment:'satisfactory',notes:'Example'}}]}:k==='members'?{...chain,data:[{id:'mock',full_name:'Test'},{id:'learner',full_name:'Learner'}]}:k==='courses'?{...chain,data:COURSES}:chain,rpc:async()=>({data:'KEY'})}
+  return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from:k=>k==='tc356_evidence'&&'ROLE'==='admin'?{...chain,data:[{kind:'classroom',subject:'learner',actor:'mock',seq:1,topic:'Orientation',started:'2026-01-01',minutes:30,detail:{module:'accountability',assessment:'satisfactory',notes:'Example'}}]}:k==='members'?{...chain,data:[{id:'mock',full_name:'Test'},{id:'learner',full_name:'Learner'}]}:k==='courses'?{...chain,data:COURSES}:chain,rpc:async n=>({data:n==='academy_owner_access'?true:'KEY'})}
   }""".replace('ROLE',role).replace('ACTIVE',str(active).lower()).replace('COURSES',json.dumps([dict(id=k,title=k) for k in ['external']])).replace('KEY',open('../.material').read())
   t.route('https://cdn.jsdelivr.net/**',lambda route:route.fulfill(body=mock,content_type='application/javascript'))
   t.goto(url+'?mock='+role+'#lesson-hazmat',wait_until='domcontentloaded')
@@ -26,6 +26,8 @@ with sync_playwright() as p:
   t.wait_for_timeout(500)
   print(role,t.locator('#authstatus').inner_text(),t.evaluate('document.documentElement.scrollWidth'),errors[:4],flush=True)
   if role=='admin':
+   t.get_by_text('Admin Dashboard',exact=True).click()
+   t.get_by_text('Add New Member & registrations',exact=True).click()
    t.get_by_text('Add New Member',exact=True).click()
    t.get_by_label('New member email').fill('qa@example.invalid')
    t.evaluate("""()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent==='Refresh requests');for(let i=0;i<5;i++)b.onclick()}""")
@@ -33,8 +35,8 @@ with sync_playwright() as p:
    for title in ['Add New Member','Sign out','Pending registrations','Refresh requests']:
     assert t.get_by_text(title,exact=True).count()==1,title
   else: assert not t.get_by_text('Add New Member').count()
-  assert 'My Certificates' in t.locator('body').inner_text()
-  t.get_by_text('Demonstrations & Sign-Offs').click()
+  if role=='admin': t.get_by_text('Quiz results, records & sign-offs',exact=True).click()
+  t.locator('summary').filter(has_text='Demonstrations & Sign-Offs').click()
   t.get_by_text('Instructor demonstration station',exact=True).wait_for()
   if role=='admin':
    t.get_by_text('Station classroom • teach and take attendance',exact=True).click()
