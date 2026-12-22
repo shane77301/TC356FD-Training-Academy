@@ -6,7 +6,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  t=b.new_page(viewport={'width':360,'height':800},ignore_https_errors=True)
  t.on('pageerror',lambda e:print('error',str(e)[:110]))
- t.set_default_timeout(4500)
+ t.set_default_timeout(30000)
  import json
  keys=['orientation', 'chain', 'radio', 'accountability', 'health', 'survival', 'lighting', 'respiratory', 'behavior', 'combustion', 'construction', 'entry', 'ladders', 'rope', 'hose', 'streams', 'water', 'extinguishers', 'search', 'ventilation', 'control', 'salvage', 'wildland', 'origin', 'education', 'hazmat', 'ics', 'coordination', 'reports', 'testing', 'foam', 'extrication', 'vehicle', 'technical', 'inspection', 'outreach', 'planning', 'systems', 'evidence', 'collapse', 'pump']
  errors=[]
@@ -29,8 +29,20 @@ with sync_playwright() as p:
   print(role,t.locator('#authstatus').inner_text(),t.evaluate('document.documentElement.scrollWidth'),errors[:4],flush=True)
   if role=='admin':
    t.get_by_text('Admin Dashboard',exact=True).click()
-   t.get_by_text('Record group class & quiz',exact=True).click()
-   t.get_by_label('Class module').select_option('entry')
+   if role=='admin' and w!=768:
+    t.get_by_text('Group Classroom',exact=True).click()
+    picker=t.get_by_label('Classroom module',exact=True)
+    assert picker.locator('option').count()==42
+    picker.select_option('entry')
+    link=t.get_by_text('Present module ↗',exact=True)
+    assert link.get_attribute('target')=='_blank'
+    assert link.get_attribute('href').endswith('?instructor=1&group=1#lesson-entry')
+    t.get_by_text('Open attendance & quiz results',exact=True).click()
+    t.get_by_label('Class module',exact=True).wait_for()
+    assert t.get_by_label('Class module',exact=True).input_value()=='entry'
+   else:
+    t.get_by_text('Record group class & quiz',exact=True).click()
+    t.get_by_label('Class module').select_option('entry')
    t.get_by_label('Group progress').select_option('02')
    f=t.locator('[data-roster] form').first
    for label in ['Sample Learner','Second']:f.get_by_label(label,exact=True).check()

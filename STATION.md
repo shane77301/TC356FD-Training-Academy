@@ -198,3 +198,11 @@ Admin Dashboard → Record group class & quiz. Instructors can also open Station
 Enter actual time, location, approvals, topics, credentials and how knowledge was checked. Select members by name. Full-section selections start pending. Mark individual retests with a remediation note before applying the pass button to the remaining pending names. Confirm each passing participant demonstrated at least 80% individually. A group answer alone is insufficient. Review the names and outcomes before saving. An instructor cannot include themselves. Record partial attendees separately.
 
 Each participant has a separate signed attendance record under the same session. Full-section instruction satisfies both lesson prerequisites. Classroom quiz outcomes appear in knowledge progress and its printout, separate from web scores. Online attempt history remains intact. Review hours independently. Practical, live-fire, objective approvals and certification remain separate. Return or void an incorrect entry before replacing it. Refresh records in any previously open progress view.
+
+## Group Classroom
+
+In the Admin Dashboard or instructor dashboard, expand Group Classroom. Choose All courses or a module and open the presentation in its own browser tab. Share that tab or use an extended display. Mirroring the entire desktop can expose private records. The instructor remains signed in and retains control. Group mode starts at the beginning and avoids personal course and guide bookmarks.
+
+Use Steps to teach a portion. Start group quiz opens the module's oral review. Allow everyone to respond before revealing the explanation. The instructor tallies the class response. This temporary class total clears on navigation. A single shared response does not demonstrate every member's knowledge.
+
+On the private dashboard choose the module taught and open attendance and quiz results. For a portion choose Portion taught and document exactly what was assessed. Select full section only after both lessons and an appropriate assessment of that section. Identify retests first. Use the group pass action only when all remaining selected participants met the threshold individually. Review the list and record any exceptions before signing. Partial quiz results stay in the classroom ledger. Existing personal online scores and practical records remain independent.
