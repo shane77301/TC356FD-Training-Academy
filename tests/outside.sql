@@ -6,7 +6,7 @@ begin
  insert into public.members(id,active,role) values(a,true,'admin'),(b,true,'firefighter'),(c,true,'firefighter');
  perform set_config('request.jwt.claim.sub',a::text,true);
  set local role authenticated;
- if public.approve_outside(array[b,c],'module:entry',date '2025-01-01','School','Receipt')<>2 then raise exception 'roster';end if;
+ if public.approve_outside(array[b,c],'module:entry',date '2025-01-01','Instructor',null)<>2 then raise exception 'roster';end if;
  if exists(select from public.tc356_group_progress) then raise exception 'module leaked';end if;
  perform public.approve_outside(array[b],'section:02',date '2025-01-01','School','Receipt');
  if not exists(select from public.tc356_group_progress where learner=b and section='02' and outside) then raise exception 'progress';end if;

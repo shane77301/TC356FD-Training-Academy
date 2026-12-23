@@ -36,14 +36,14 @@ with sync_playwright() as p:
    assert pick.locator('option').count()==63
    pick.select_option('module:entry')
    form.get_by_label('Completion date').fill('2025-02-01')
-   form.get_by_label('Training provider or school').fill('Training school')
-   form.get_by_label('Course name and proof of completion').fill('Course certificate')
+   form.get_by_label('Instructor or provider').fill('Training school')
+   assert not form.get_by_label('Course name and proof of completion').count()
    for label in ['Sample Learner','Second']:form.get_by_label(label,exact=True).check()
    form.get_by_label('I verified the selected members').check()
    assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
    form.get_by_text('Approve as passed & complete',exact=True).click()
    form.get_by_text('Passed & complete •',exact=False).first.wait_for()
-   assert t.evaluate("approval.p_target==='module:entry'&&approval.p_members.length===2&&approval.p_date==='2025-02-01'")
+   assert t.evaluate("approval.p_evidence===null&&approval.p_target==='module:entry'&&approval.p_members.length===2&&approval.p_date==='2025-02-01'")
    form.get_by_text('Approve outside training',exact=True).click()
    if role=='admin' and w!=768:
     t.get_by_text('Group Classroom',exact=True).click()

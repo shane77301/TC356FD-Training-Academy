@@ -209,7 +209,7 @@ On the private dashboard choose the module taught and open attendance and quiz r
 
 ## Approve outside training
 
-Admin Dashboard → Approve outside training. Select a single module for a subject or a full section only when the outside course covered both lessons and assessed the knowledge. Enter the completion date, provider, course and evidence reference. Select other active members, verify the results and confirm the roster. Keep evidence references suitable for the member's record.
+Admin Dashboard → Approve outside training. Select a single module for a subject or a full section only when the outside course covered both lessons and assessed the knowledge. Enter the completion date and instructor or provider name. Select other active members, verify the results and confirm the roster.
 
 The approval appears in knowledge progress, printouts and member records. Refresh open records after saving. Individual module approvals do not mark an entire section passed. Full sections count once and the most recent dated knowledge result applies. This records local knowledge equivalence only. It does not create quiz answers, add hours, approve certificates, award official credit or satisfy practical sign-offs.
 
