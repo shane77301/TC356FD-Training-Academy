@@ -206,3 +206,11 @@ In the Admin Dashboard or instructor dashboard, expand Group Classroom. Choose A
 Use Steps to teach a portion. Start group quiz opens the module's oral review. Allow everyone to respond before revealing the explanation. The instructor tallies the class response. This temporary class total clears on navigation. A single shared response does not demonstrate every member's knowledge.
 
 On the private dashboard choose the module taught and open attendance and quiz results. For a portion choose Portion taught and document exactly what was assessed. Select full section only after both lessons and an appropriate assessment of that section. Identify retests first. Use the group pass action only when all remaining selected participants met the threshold individually. Review the list and record any exceptions before signing. Partial quiz results stay in the classroom ledger. Existing personal online scores and practical records remain independent.
+
+## Approve outside training
+
+Admin Dashboard → Approve outside training. Select a single module for a subject or a full section only when the outside course covered both lessons and assessed the knowledge. Enter the completion date, provider, course and evidence reference. Select other active members, verify the results and confirm the roster. Keep evidence references suitable for the member's record.
+
+The approval appears in knowledge progress, printouts and member records. Refresh open records after saving. Individual module approvals do not mark an entire section passed. Full sections count once and the most recent dated knowledge result applies. This records local knowledge equivalence only. It does not create quiz answers, add hours, approve certificates, award official credit or satisfy practical sign-offs.
+
+Open Approval history & corrections and reverse an incorrect entry with a reason. Prior records remain available. To correct a date, reverse the incorrect approval and submit the correct date. The approving administrator cannot include themselves.

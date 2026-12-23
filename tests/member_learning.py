@@ -142,7 +142,7 @@ with sync_playwright() as p:
    assert root.locator('button').filter(has_text='Review '+section+'A •').count()==1
   assert root.locator('.studySummary button').count()==0
   root.locator('.routeList summary').click()
-  t.evaluate('''()=>{window.print=()=>{const s=document.querySelector('.tcKnowledge');window.report=[s.querySelectorAll('tbody tr').length,s.innerText.includes('21/21 quizzes passed'),s.innerText.includes('Example prompt')]}}''')
+  t.evaluate('''()=>{window.print=()=>{const s=document.querySelector('.tcKnowledge');window.report=[s.querySelectorAll('tbody tr').length,s.innerText.includes('21/21 sections passed'),s.innerText.includes('Example prompt')]}}''')
   root.get_by_text('Print knowledge progress').click()
   assert t.evaluate('window.report')==[21,True,False]
   assert not t.locator('.tcKnowledge').count()

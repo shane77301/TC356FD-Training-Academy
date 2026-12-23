@@ -18,3 +18,18 @@ with sync_playwright() as p:
  assert 'Quiz ready' in t.locator('.routeList').text_content()
  assert 'undefined%' not in t.locator('main').text_content()
  print('Member progress passed')
+ t.add_script_tag(content=Path('../paused/station.js').read_text())
+ t.add_script_tag(content=Path('../paused/outside.js').read_text())
+ t.evaluate("""()=>{
+ const main=document.querySelector('main');main.replaceChildren()
+ const db={from:k=>({select(){return this},eq(){return this},order(){return this},
+ data:k==='tc356_group_progress'?[{section:'02',assessment:'satisfactory',outside:true,completed:'2025-01-01T18:00:00Z',topic:'School'}]:
+ k==='tc356_outside'?['section:02','module:hose'].map(target=>({target,completed:'2025-01-01',provider:'School'})):[]})}
+ studyRoom(main,{id:'member',full_name:'Test',role:'firefighter'},db)
+ main.firstChild.open=true
+ }""")
+ t.wait_for_selector('.studySummary',timeout=3000)
+ assert t.locator('.studySummary b').all_text_contents()==['2','1','0']
+ assert 'Outside training passed' in t.locator('.routeList').text_content()
+ assert 'undefined%' not in t.locator('main').text_content()
+ print('Outside progress passed')
