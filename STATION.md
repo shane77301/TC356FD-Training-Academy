@@ -220,3 +220,9 @@ Open Approval history & corrections and reverse an incorrect entry with a reason
 The active academy owner can use the Admin Dashboard to include themselves in attendance, outside approvals, certificate review, local assessments, knowledge reviews, individual requirements, practical records and corrections. Other staff retain the separate-reviewer rule. The records retain both member and reviewer IDs. Use the dashboard for review and member mode to study.
 
 This exception applies only to local academy workflows. It does not authorize independent hazardous training, replace required supervision or establish that SFFMA accepts a self-evaluation. Retain evidence of any required independent evaluation.
+
+## Member dashboard progress
+
+My academy progress shows the percentage of the 21 knowledge sections currently passed, rounded to the nearest whole percent. Each section counts once. A passing online result, a verified classroom pass or an approved full outside section can satisfy knowledge progress. An open retest, a failed latest result, remediation or a withdrawn sign-off keeps the section out of the completed count.
+
+Expand View sections and results, select a status and choose a section to open it. In progress means a saved lesson or open quiz. Quiz ready means both lessons are complete. Individual module approvals, external certificates, practical skills and formal certification are separate.

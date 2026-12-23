@@ -33,3 +33,18 @@ with sync_playwright() as p:
  assert 'Outside training passed' in t.locator('.routeList').text_content()
  assert 'undefined%' not in t.locator('main').text_content()
  print('Outside progress passed')
+ for all_passed in [False,True]:
+  t.evaluate("""all=>{
+   const main=document.querySelector('main');main.replaceChildren()
+   const exams=Array.from({length:all?21:4},(_,i)=>({id:i+1,section:String(i+1).padStart(2,'0'),submitted:!all&&i===3?null:'2025-01-01',passed:all||i!==1,score:90,questions:[],answers:[]}))
+   const tables={tc356_quizzes:exams,tc356_study:['05A','06A','06B'].map(lesson=>({lesson})),tc356_quiz_reviews:all?[]:[{quiz:3,decision:'remediate'}]}
+   const db={from:k=>({select(){return this},eq(){return this},order(){return this},in(){return this},data:tables[k]||[]})}
+   studyRoom(main,{id:'member',full_name:'Test',role:'firefighter'},db,false,main)
+  }""",all_passed)
+  t.wait_for_selector('.progressHead',timeout=4000)
+  assert t.locator('.progressHead span').inner_text()==('100%' if all_passed else '5%')
+  t.locator('.memberProgress summary').click()
+  for status,n in (('Completed',21),) if all_passed else [('Completed',1),('Needs review',1),('In progress',2),('Quiz ready',1),('Retest needed',1),('Not started',15)]:
+   t.locator('.memberProgress select').select_option(status)
+   assert t.locator('.sectionResults button').count()==n,status
+ print('Percentage and status checks passed')
