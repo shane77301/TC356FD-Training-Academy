@@ -13,6 +13,11 @@ begin
  begin perform public.approve_outside(array[c,b],'section:02',date '2025-01-01','School','Receipt');raise exception using errcode='Z0001';exception when raise_exception then null;end;
  if exists(select from public.tc356_group_progress where learner=c) then raise exception 'partial write';end if;
  begin perform public.approve_outside(array[a],'section:01',date '2025-01-01','School','Receipt');raise exception using errcode='Z0001';exception when raise_exception then null;end;
+ perform set_config('test.owner',a::text,true);
+ perform public.approve_outside(array[a],'module:hose',date '2025-01-01','Instructor',null);
+ select id into strict row_id from public.tc356_outside where learner=a and approved_by=a;
+ perform public.reverse_outside(row_id,'Correction');
+ if not exists(select from public.tc356_outside where id=row_id and revoked_by=a) then raise exception 'owner correction';end if;
  begin perform public.approve_outside(array[b],'section:01',current_date+2,'School','Receipt');raise exception using errcode='Z0001';exception when raise_exception then null;end;
  select id into row_id from public.tc356_outside where target='section:02';
  perform set_config('request.jwt.claim.sub',c::text,true);
