@@ -63,3 +63,22 @@ with sync_playwright() as p:
   assert ('Completed' if passed else 'In progress') in last.text_content()
   assert ('collapse awareness' in last.text_content())!=passed
  print('Construction module and full section progression passed')
+ t.add_script_tag(content=Path('../paused/letters.js').read_text())
+ t.evaluate("""()=>{
+  const active=[{target:'section:21',completed:'2025-01-01',provider:'School'}]
+  const c=academyCredit(active)
+  if(!c.modules.has('construction')||!c.modules.has('collapse')||!c.item('21-II.03H'))throw Error('Section inheritance')
+  const m=academyCredit([{...active[0],target:'module:construction'}])
+  if(m.item('21-II.03H')||!m.item('21-I.01A')||m.modules.has('collapse'))throw Error('Scope')
+  if(academyCredit([{...active[0],revoked:'yes'}]).modules.size)throw Error('Reversal')
+  for(const [key,v] of Object.entries(stationData.classes)){
+   const credit=academyCredit([{...active[0],target:'module:'+key}])
+   if(credit.modules.size!==1||!credit.modules.has(key)||v.ids.some(id=>!credit.item(id)))throw Error(key)
+  }
+  const all=academyCredit(Array.from({length:21},(_,i)=>({...active[0],target:'section:'+String(i+1).padStart(2,'0')})))
+  if(all.modules.size!==41)throw Error('Incomplete coverage')
+  const panel=document.createElement('div');document.body.append(panel)
+  letterStudy(()=>panel,recruitLessons.find(l=>l.code==='21A'),null,null,c)
+  if(!panel.textContent.includes('Passed • approved equivalent'))throw Error('Missing knowledge pass')
+ }""")
+ print('All module scopes and section inheritance passed')

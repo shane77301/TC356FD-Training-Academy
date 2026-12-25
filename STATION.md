@@ -232,3 +232,11 @@ Expand View sections and results, select a status and choose a section to open i
 In Admin Dashboard → Certificate review, check the uploaded document and choose Academy credit before Accept & file. File without academy credit remains available. For an accepted certificate, open the member folder, choose the matching target and press Apply academy credit. Repeat only for additional subjects actually covered. Each link uses the certificate's member, provider and completion date.
 
 A module appears in Individual modules credited and contributes partial progress. A full section counts toward knowledge progress. No hours, practical sign-offs or official certification are awarded here. To correct a link, reverse its approval in Approve outside training. Returning a certificate automatically reverses its active links. Refresh open records to see changes.
+
+## Approved knowledge equivalents
+
+Active outside approvals, including linked certificates, appear as passing grades for covered knowledge checks, quizzes and exams. Existing approvals are included. The result is a pass with a provider and completion date. Numeric scores and individual answers are retained only for actual attempts. Reversed approvals no longer supply credit.
+
+A module covers its mapped knowledge objectives. A full section covers both lessons, section knowledge checks and the section quiz. A module spanning several sections inherits a full equivalent only when all its sections are approved or the module itself is explicitly approved. An individual module does not clear an entire section or the separate practical prerequisite.
+
+A current approved full section can satisfy the local knowledge prerequisite for a supervised evaluation. Newer quiz results and instructor holds remain effective. A practical record identifies the equivalent used. Demonstrations, observed evaluation criteria, safety controls, eligibility, actual hours and official testing remain separate. Refresh open records after an approval or reversal.
