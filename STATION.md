@@ -244,4 +244,11 @@ A current approved full section can satisfy the local knowledge prerequisite for
 ### Group classroom and makeups
 Use Teach a class in Admin Dashboard or Group Classroom as instructor. Share only the new presentation tab. Keep the roster tab open in the same browser to receive the group score. Recheck the module and the section before saving. Use full section only after both lessons. Record individual exceptions first, then mark the remaining participating learners who met the threshold. The shared score alone grants no credit or practical sign-off.
 
-Under Send makeup notices select absent members individually or use Notify all absent and remove exemptions. Confirm the names when saving. Notices appear in the member dashboard. Record subsequent training separately before closing a reminder in Makeup list. No email or text service is used.
+Under Send makeup notices select absent members individually or use Notify all absent and remove exemptions. Confirm the names when saving. Notices appear in the member dashboard. Record subsequent training separately before closing a reminder in Makeup list. Email requires sender setup below. No SMS is used.
+
+### Optional Brevo sender
+Verify the department sender with Brevo and activate transactional email. Store the verified email address as tc356_verified_from and the transactional API key as tc356_brevo_key in Supabase Vault. Never commit credentials. After verification schedule the private function once as database owner:
+
+    select cron.schedule('tc356-makeup-mail','* * * * *','select academy_private.send_makeup_mail()');
+
+Only new notices created with both secrets present qualify. Active members need a confirmed account email. Two requests per minute, one recipient each. Only explicit rate limits retry automatically. Inspect academy_private.makeup_mail for failed or unknown requests and check provider logs before any manual follow-up. Accepted means provider acceptance only. Closing a notice before dispatch cancels pending email. Run tests/makeup_email.sql on an isolated test database with no sender credentials, in one transaction, never commit the synthetic queue.
