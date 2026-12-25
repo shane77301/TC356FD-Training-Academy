@@ -6,8 +6,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 def read(folder,key,name):
  data=Path(folder,name+'.bin').read_bytes()
  return AESGCM(bytes.fromhex(Path('..',key).read_text().strip())).decrypt(data[:12],data[12:],name.encode())
-pdf='TC356-SOP-Rev133-2026-12-17.pdf'
-expected='cb9dc8da8415523be0006e798c5bcabda7eacb8f228f261d738e300aa2279a63'
+pdf='TC356-SOP-2026-12-23.pdf'
+expected='78282daa122ec877afb9890e02b1bd31d4c1f6e9816633a1f2e0d7a70d462194'
 for folder,key in [('locked','.material'),('classroom','.station'),('junior','.junior')]:
  data=read(folder,key,pdf)
  assert sha256(data).hexdigest()==expected
@@ -20,7 +20,7 @@ for folder,key in [('locked','.material'),('classroom','.station'),('junior','.j
   n=row['id']
   assert row['source']=='SOP '+str(n)
   assert all(j<len(row['body']) for j in row['points'])
-  assert bool(row['statusNote'])==(n in (111,112,115,116,119,120,121,133))
+  assert not row['statusNote']
   page=' '.join(pages[row['page']-1:rows[i+1]['page']-1 if i<28 else 48])
   raw=re.sub('TRINITY COUNTY 356 VOLUNTEER FIRE DEPARTMENT|STANDARD OPERATING PROCEDURES +Page +[0-9]+','',page)
   web=flat([row['source'],row['title'],row['body']])

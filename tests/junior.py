@@ -28,7 +28,7 @@ with sync_playwright() as p:
    assert t.locator('#procedures summary').count()==29
    from hashlib import sha256
    with t.expect_download() as download:t.get_by_text("Download complete manual (PDF)").click()
-   assert sha256(download.value.path().read_bytes()).hexdigest()=="cb9dc8da8415523be0006e798c5bcabda7eacb8f228f261d738e300aa2279a63"
+   assert sha256(download.value.path().read_bytes()).hexdigest()=="78282daa122ec877afb9890e02b1bd31d4c1f6e9816633a1f2e0d7a70d462194"
    assert t.locator('#outside a').count()==12
    for i,correct in enumerate([2,1,3,2,3,1,2,3,1,2]):
     card=t.locator('#list details').nth(i)

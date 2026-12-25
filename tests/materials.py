@@ -43,7 +43,7 @@ with sync_playwright() as p:
   t.get_by_text('YouTube demonstrations • lesson assignments',exact=True).click()
   t.get_by_placeholder('Lesson, objective, skill, SOP or module').fill('02-I.02')
   t.get_by_text('1 matched lessons',exact=True).wait_for()
-  for name in ('TC356-Recruit.pdf','TC356-Instructor.pdf','TC356-SOP-Rev133-2026-12-17.pdf'):
+  for name in ('TC356-Recruit.pdf','TC356-Instructor.pdf','TC356-SOP-2026-12-23.pdf'):
    with t.expect_download() as d:t.get_by_text('Download '+name,exact=True).click()
    assert d.value.suggested_filename==name and d.value.path().stat().st_size>(750000 if name.startswith("TC356-SOP") else 1000000)
   t.evaluate("academyNavigate('lesson-entry')")
