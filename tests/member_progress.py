@@ -25,7 +25,7 @@ with sync_playwright() as p:
   card=t.locator('.memberProgress')
   card.get_by_text('0%',exact=True).wait_for()
   assert not t.locator('.learn').evaluate('e=>e.open')
-  card.locator('summary').click()
+  card.get_by_text('View sections and results',exact=True).click()
   assert card.locator('button').count()==21
   assert card.locator('.sectionResults').evaluate('e=>e.scrollHeight>e.clientHeight')
   assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
