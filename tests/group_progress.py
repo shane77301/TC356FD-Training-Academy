@@ -24,14 +24,16 @@ with sync_playwright() as p:
  const main=document.querySelector('main');main.replaceChildren()
  const db={from:k=>({select(){return this},eq(){return this},order(){return this},
  data:k==='tc356_group_progress'?[{section:'02',assessment:'satisfactory',outside:true,completed:'2025-01-01T18:00:00Z',topic:'School'}]:
- k==='tc356_outside'?['section:02','module:hose'].map(target=>({target,completed:'2025-01-01',provider:'School'})):[]})}
- studyRoom(main,{id:'member',full_name:'Test',role:'firefighter'},db)
- main.firstChild.open=true
+ k==='tc356_outside'?['section:02','module:hose'].map(target=>({target,completed:'2025-01-01',provider:'School',certificate_id:'sample'})):[]})}
+ studyRoom(main,{id:'member',full_name:'Test',role:'firefighter'},db,false,main)
+ main.querySelector('.learn').open=true
  }""")
  t.wait_for_selector('.studySummary',timeout=3000)
  assert t.locator('.studySummary b').all_text_contents()==['2','1','0']
  assert 'Outside training passed' in t.locator('.routeList').text_content()
  assert 'undefined%' not in t.locator('main').text_content()
+ assert 'Individual modules credited • 1' in t.locator('.memberProgress').text_content()
+ assert 'Certificate verified' in t.locator('.memberProgress').text_content()
  print('Outside progress passed')
  for all_passed in [False,True]:
   t.evaluate("""all=>{

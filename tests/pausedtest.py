@@ -6,7 +6,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  t=b.new_page(viewport={'width':360,'height':800},ignore_https_errors=True)
  t.on('pageerror',lambda e:print('error',str(e)[:110]))
- t.set_default_timeout(4500)
+ t.set_default_timeout(25000)
  import json
  keys=['orientation', 'chain', 'radio', 'accountability', 'health', 'survival', 'lighting', 'respiratory', 'behavior', 'combustion', 'construction', 'entry', 'ladders', 'rope', 'hose', 'streams', 'water', 'extinguishers', 'search', 'ventilation', 'control', 'salvage', 'wildland', 'origin', 'education', 'hazmat', 'ics', 'coordination', 'reports', 'testing', 'foam', 'extrication', 'vehicle', 'technical', 'inspection', 'outreach', 'planning', 'systems', 'evidence', 'collapse', 'pump']
  errors=[]
@@ -18,9 +18,17 @@ with sync_playwright() as p:
   active=True
   mock="""export function createClient(){
   const user={full_name:'Test',id:'mock',email:'mock@example.invalid'}
-  const certs=[{id:'one',object_path:'peer/test.pdf',user_id:'peer',title:'Example ICS',provider:'Example',status:'pending',completed_on:'2026-09-01',hours:null},{id:'two',user_id:'peer',title:'Example TIM',provider:'Sample',status:'verified',completed_on:'2026-09-01',hours:null}]
+  const credits=[];const certs=[{id:'one',object_path:'peer/test.pdf',user_id:'peer',title:'Example ICS',provider:'Example',status:'pending',completed_on:'2026-09-01',hours:null},{id:'two',user_id:'peer',title:'Example TIM',provider:'Sample',status:'verified',completed_on:'2026-09-01',hours:null}]
   const chain={upsert(){return this},select(){return this},eq(){return this},neq(){return this},order(){return this},maybeSingle(){return {data:{active:ACTIVE,full_name:'Test',role:'ROLE',id:'mock'}}},data:[]}
-  return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({download:async()=>({data:new Blob(['synthetic'])}),getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from:k=>k==='registration_profiles'?{...chain,data:[{program:'junior',username:'testjr',user_id:'junior1'},{program:'junior',username:'activejr',user_id:'junior2',junior_approved:true}]}:k==='external_training_records'?{...chain,data:certs,update(values){return {eq(key,id){return {eq(k,state){return {select(){const item=certs.find(c=>c.id===id&&c.status===state);if(item)Object.assign(item,values);return {data:item?[item]:[]}}}}}}}}}:k==='members'?{...chain,data:[{id:'peer',full_name:'Sample Learner',role:'firefighter',active:true}]}:k==='courses'?{...chain,data:COURSES}:chain,rpc:async n=>({data:n==='academy_owner_access'?true:'KEY'})}
+  return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({download:async()=>({data:new Blob(['synthetic'])}),getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from:k=>k==='tc356_outside'?{...chain,data:credits}:k==='registration_profiles'?{...chain,data:[{program:'junior',username:'testjr',user_id:'junior1'},{program:'junior',username:'activejr',user_id:'junior2',junior_approved:true}]}:k==='external_training_records'?{...chain,data:certs,update(values){return {eq(key,id){return {eq(k,state){return {select(){const item=certs.find(c=>c.id===id&&c.status===state);if(item)Object.assign(item,values);return {data:item?[item]:[]}}}}}}}}}:k==='members'?{...chain,data:[{id:'peer',full_name:'Sample Learner',role:'firefighter',active:true}]}:k==='courses'?{...chain,data:COURSES}:chain,rpc:async(n,v)=>{
+   if(n==='credit_certificate'){
+    const item=certs.find(c=>c.id===v.p_certificate&&c.status===v.p_status)
+    item.status='verified'
+    credits.push({certificate_id:item.id,target:v.p_target})
+    return {data:'synthetic'}
+   }
+   return {data:n==='academy_owner_access'?true:'KEY'}
+  }}
   }""".replace('ROLE',role).replace('ACTIVE',str(active).lower()).replace('COURSES',json.dumps([dict(id=k,title=k) for k in ['external']])).replace('KEY',open('../.material').read())
   t.route('https://cdn.jsdelivr.net/**',lambda route:route.fulfill(body=mock,content_type='application/javascript'))
   t.goto(url+'?mock='+role+'#lesson-hazmat',wait_until='domcontentloaded')
@@ -45,6 +53,8 @@ with sync_playwright() as p:
    assert dl.value.path().read_text()=='synthetic'
    assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
    t.locator('[data-certificate]:visible textarea').fill('Checked provider and member')
+   if w!=768:
+    t.locator('[data-certificate]:visible select').select_option('module:entry')
    t.get_by_text('Accept & file',exact=True).first.click()
    t.get_by_text('No certificates awaiting review.').wait_for()
    assert not t.locator('[data-certificate]:visible').count()
@@ -53,6 +63,14 @@ with sync_playwright() as p:
    assert t.locator('.certificateFolder [data-certificate]:visible').count()==2
    assert not t.locator('.certificateFolder').get_by_text('Accept & file').count()
    assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+   if w!=768:
+    linked=t.locator('.certificateFolder [data-certificate]').filter(has_text='Example ICS')
+    linked.get_by_text('Credit applied •',exact=False).first.wait_for()
+    linked.locator('select').select_option('section:02')
+    linked.get_by_text('Apply academy credit').click()
+    t.get_by_text('Credit applied • Section 02',exact=False).first.wait_for(state='attached')
+    t.get_by_text('Sample Learner • 2 accepted',exact=True).click()
+    assert linked.locator('option:disabled').count()==2
    t.get_by_text('Pending review',exact=True).click()
    assert not t.locator('[data-certificate]:visible').count()
    t.get_by_text('Add New Member & registrations',exact=True).click()

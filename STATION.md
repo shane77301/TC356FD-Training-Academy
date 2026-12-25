@@ -226,3 +226,9 @@ This exception applies only to local academy workflows. It does not authorize in
 My academy progress shows the percentage of the 21 knowledge sections currently passed, rounded to the nearest whole percent. Each section counts once. A passing online result, a verified classroom pass or an approved full outside section can satisfy knowledge progress. An open retest, a failed latest result, remediation or a withdrawn sign-off keeps the section out of the completed count.
 
 Expand View sections and results, select a status and choose a section to open it. In progress means a saved lesson or open quiz. Quiz ready means both lessons are complete. Individual module approvals, external certificates, practical skills and formal certification are separate.
+
+## Certificate credit
+
+In Admin Dashboard → Certificate review, check the uploaded document and choose Academy credit before Accept & file. File without academy credit remains available. For an accepted certificate, open the member folder, choose the matching target and press Apply academy credit. Repeat only for additional subjects actually covered. Each link uses the certificate's member, provider and completion date.
+
+A module appears in Individual modules credited. A full section counts toward knowledge progress. No hours, practical sign-offs or official certification are awarded here. To correct a link, reverse its approval in Approve outside training. Returning a certificate automatically reverses its active links. Refresh open records to see changes.
