@@ -20,7 +20,7 @@ with sync_playwright() as p:
   const user={full_name:'Test',id:'mock',email:'mock@example.invalid'}
   const certs=[{id:'one',object_path:'peer/test.pdf',user_id:'mock',title:'Example ICS',provider:'Example',status:'pending',completed_on:'2026-09-01',hours:null},{id:'two',user_id:'peer',title:'Example TIM',provider:'Sample',status:'verified',completed_on:'2026-09-01',hours:null}]
   const chain={upsert(){return this},select(){return this},eq(){return this},neq(){return this},order(){return this},maybeSingle(){return {data:{active:ACTIVE,full_name:'Test',role:'ROLE',id:'mock'}}},data:[]}
-  return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({download:async()=>({data:new Blob(['synthetic'])}),getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from:k=>k==='tc356_evidence'?{...chain,data:[]}:k==='registration_profiles'?{...chain,data:[{program:'junior',username:'testjr',user_id:'junior1'},{program:'junior',username:'activejr',user_id:'junior2',junior_approved:true}]}:k==='external_training_records'?{...chain,data:certs,update(values){return {eq(key,id){return {eq(k,state){return {select(){const item=certs.find(c=>c.id===id&&c.status===state);if(item)Object.assign(item,values);return {data:item?[item]:[]}}}}}}}}}:k==='members'?{...chain,data:[user,{id:'other',full_name:'Second'},{id:'peer',full_name:'Sample Learner',role:'firefighter',active:true}]}:k==='courses'?{...chain,data:COURSES}:chain,rpc:async (n,v)=>n==='approve_outside'?(window.approval=v,{data:3}):n==='complete_station_section'?(window.batch=v,{data:'sample'}):({data:n==='academy_owner_access'?true:'KEY'})}
+  return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({download:async()=>({data:new Blob(['synthetic'])}),getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from:k=>k==='tc356_evidence'?{...chain,data:[]}:k==='registration_profiles'?{...chain,data:[{program:'junior',username:'testjr',user_id:'junior1'},{program:'junior',username:'activejr',user_id:'junior2',junior_approved:true}]}:k==='external_training_records'?{...chain,data:certs,update(values){return {eq(key,id){return {eq(k,state){return {select(){const item=certs.find(c=>c.id===id&&c.status===state);if(item)Object.assign(item,values);return {data:item?[item]:[]}}}}}}}}}:k==='members'?{...chain,data:[user,{id:'absent',full_name:'Absent trainee',role:'firefighter',active:true},{id:'other',full_name:'Second'},{id:'peer',full_name:'Sample Learner',role:'firefighter',active:true}]}:k==='courses'?{...chain,data:COURSES}:chain,rpc:async (n,v)=>n==='approve_outside'?(window.approval=v,{data:3}):n==='save_class_roster'?(window.batch=v,{data:'sample'}):({data:n==='academy_owner_access'?true:'KEY'})}
   }""".replace('ROLE',role).replace('ACTIVE',str(active).lower()).replace('COURSES',json.dumps([dict(id=k,title=k) for k in ['external']])).replace('KEY',open('../.material').read())
   t.route('https://cdn.jsdelivr.net/**',lambda route:route.fulfill(body=mock,content_type='application/javascript'))
   t.goto(url+'?mock='+role+'#lesson-hazmat',wait_until='domcontentloaded')
@@ -47,7 +47,7 @@ with sync_playwright() as p:
    assert t.evaluate("approval.p_evidence===null&&approval.p_target==='module:entry'&&approval.p_members.length===3&&approval.p_members.includes('mock')&&approval.p_date==='2025-02-01'")
    form.get_by_text('Approve outside training',exact=True).click()
    if role=='admin' and w!=768:
-    t.get_by_text('Group Classroom',exact=True).click()
+    t.get_by_text('Teach a class',exact=True).click()
     picker=t.get_by_label('Classroom module',exact=True)
     assert picker.locator('option').count()==42
     picker.select_option('entry')
@@ -63,18 +63,23 @@ with sync_playwright() as p:
    t.get_by_label('Group progress').select_option('02')
    f=t.locator('[data-roster] form').first
    assert f.get_by_label('Test (you)',exact=True).count()==1
+   t.evaluate("""()=>{document.querySelector('#memberpanel').dataset.classToken='qa';dispatchEvent(new StorageEvent('storage',{key:'tcClass:qa',newValue:JSON.stringify({module:'entry',correct:9,total:10,score:90})}))}""")
+   assert '90%' in f.locator('.classResult').inner_text()
    for label in ['Sample Learner','Second','Test (you)']:f.get_by_label(label,exact=True).check()
    f.get_by_label('Outcome').last.select_option('retest')
    f.get_by_text('Mark selected pending members as passed').click()
-   assert f.get_by_label('Outcome').first.input_value()=='satisfactory'
+   assert f.get_by_label('Outcome').nth(1).input_value()=='satisfactory'
    assert f.get_by_label('Outcome').last.input_value()=='retest'
    for field in f.locator('input:visible').all():
     kind=field.evaluate('e=>e.type')
-    if kind=='checkbox':field.check()
+    if kind=='checkbox' and 'Absent trainee' not in field.locator('..').inner_text():field.check()
     elif kind=='datetime-local':field.fill('2026-01-01T10:00')
     elif kind=='number':field.fill('45')
     elif kind=='text' and not field.input_value():field.fill('Synthetic observation')
    assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+   f.get_by_text('Send makeup notices',exact=False).click()
+   f.get_by_text('Notify all absent',exact=True).click()
+   assert f.get_by_label('Notify Absent trainee').is_checked()
    f.get_by_text('Save class attendance',exact=True).click()
    t.get_by_text('Section 02 • 3 completed instruction',exact=False).first.wait_for()
-   assert t.evaluate("batch.p_section==='02'&&batch.p_attendance.map(x=>x.assessment).join()==='satisfactory,satisfactory,retest'")
+   assert t.evaluate("batch.p_absent.join()==='absent'&&batch.p_section==='02'&&batch.p_attendance.map(x=>x.assessment).join()==='satisfactory,satisfactory,retest'")

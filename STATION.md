@@ -240,3 +240,8 @@ Active outside approvals, including linked certificates, appear as passing grade
 A module covers its mapped knowledge objectives. A full section covers both lessons, section knowledge checks and the section quiz. A module spanning several sections inherits a full equivalent only when all its sections are approved or the module itself is explicitly approved. An individual module does not clear an entire section or the separate practical prerequisite.
 
 A current approved full section can satisfy the local knowledge prerequisite for a supervised evaluation. Newer quiz results and instructor holds remain effective. A practical record identifies the equivalent used. Demonstrations, observed evaluation criteria, safety controls, eligibility, actual hours and official testing remain separate. Refresh open records after an approval or reversal.
+
+### Group classroom and makeups
+Use Teach a class in Admin Dashboard or Group Classroom as instructor. Share only the new presentation tab. Keep the roster tab open in the same browser to receive the group score. Recheck the module and the section before saving. Use full section only after both lessons. Record individual exceptions first, then mark the remaining participating learners who met the threshold. The shared score alone grants no credit or practical sign-off.
+
+Under Send makeup notices select absent members individually or use Notify all absent and remove exemptions. Confirm the names when saving. Notices appear in the member dashboard. Record subsequent training separately before closing a reminder in Makeup list. No email or text service is used.

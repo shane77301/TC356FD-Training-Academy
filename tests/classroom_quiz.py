@@ -21,7 +21,7 @@ with sync_playwright() as p:
   return {auth:{getUser:async()=>({data:{user}}),onAuthStateChange(){},signOut(){}},storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:'icon-192.png'}})})},from:k=>k==='courses'?{...chain,data:COURSES}:chain,rpc:async()=>({data:'KEY'})}
   }""".replace('ROLE',role).replace('ACTIVE',str(active).lower()).replace('COURSES',json.dumps([dict(id=k,title=k) for k in keys])).replace('KEY',open('../.station').read())
   t.route('https://cdn.jsdelivr.net/**',lambda route:route.fulfill(body=mock,content_type='application/javascript'))
-  t.goto(url+'?instructor=1&group=1&mock='+role+'#memberpanel',wait_until='domcontentloaded')
+  t.goto(url+'?instructor=1&group=1&session=qa&mock='+role+'#memberpanel',wait_until='domcontentloaded')
   t.locator('.schoolNav').wait_for()
   t.wait_for_timeout(500)
   print(role,t.locator('#authstatus').inner_text(),t.evaluate('document.documentElement.scrollWidth'),errors[:4],flush=True)
@@ -50,5 +50,6 @@ with sync_playwright() as p:
     return i<100&&document.querySelector('.stage').textContent.includes('100%')
    }""")
    assert result,key
+   assert t.evaluate("k=>JSON.parse(localStorage.getItem('tcClass:qa')).module===k",key)
   print('Class quizzes',len(keys),w)
   assert not errors
