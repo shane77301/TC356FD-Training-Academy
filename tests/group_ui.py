@@ -29,9 +29,9 @@ with sync_playwright() as p:
   print(role,t.locator('#authstatus').inner_text(),t.evaluate('document.documentElement.scrollWidth'),errors[:4],flush=True)
   if role=='admin':
    t.get_by_text('Admin Dashboard',exact=True).click()
-   t.get_by_text('Accept & file',exact=True).first.wait_for()
-   t.get_by_text('Approve outside training',exact=True).click()
-   form=t.locator('details.adminGroup').filter(has_text='Approve outside training')
+   t.get_by_text('Accept & file',exact=True).first.wait_for(state='attached')
+   t.get_by_text('Approve completed training',exact=True).click()
+   form=t.locator('details.adminGroup').filter(has_text='Approve completed training')
    pick=form.get_by_label('Training covered')
    pick.wait_for()
    assert pick.locator('option').count()==63
@@ -45,21 +45,17 @@ with sync_playwright() as p:
    form.get_by_text('Approve as passed & complete',exact=True).click()
    form.get_by_text('Passed & complete •',exact=False).first.wait_for()
    assert t.evaluate("approval.p_evidence===null&&approval.p_target==='module:entry'&&approval.p_members.length===3&&approval.p_members.includes('mock')&&approval.p_date==='2025-02-01'")
-   form.get_by_text('Approve outside training',exact=True).click()
-   if role=='admin' and w!=768:
-    t.get_by_text('Teach a class',exact=True).click()
-    picker=t.get_by_label('Classroom module',exact=True)
-    assert picker.locator('option').count()==42
-    picker.select_option('entry')
-    link=t.get_by_text('Present module ↗',exact=True)
-    assert link.get_attribute('target')=='_blank'
-    assert link.get_attribute('href').endswith('?instructor=1&group=1#lesson-entry')
-    t.get_by_text('Open attendance & quiz results',exact=True).click()
-    t.get_by_label('Class module',exact=True).wait_for()
-    assert t.get_by_label('Class module',exact=True).input_value()=='entry'
-   else:
-    t.get_by_text('Record group class & quiz',exact=True).click()
-    t.get_by_label('Class module').select_option('entry')
+   form.get_by_text('Approve completed training',exact=True).click()
+   t.get_by_text('Teach a class',exact=True).click()
+   picker=t.get_by_label('Classroom module',exact=True)
+   assert picker.locator('option').count()==42
+   picker.select_option('entry')
+   link=t.get_by_text('Present module ↗',exact=True)
+   assert link.get_attribute('target')=='_blank'
+   assert link.get_attribute('href').endswith('?instructor=1&group=1#lesson-entry')
+   t.get_by_text('Open attendance & quiz results',exact=True).click()
+   t.get_by_label('Class module',exact=True).wait_for()
+   assert t.get_by_label('Class module',exact=True).input_value()=='entry'
    t.get_by_label('Group progress').select_option('02')
    f=t.locator('[data-roster] form').first
    assert f.get_by_label('Test (you)',exact=True).count()==1

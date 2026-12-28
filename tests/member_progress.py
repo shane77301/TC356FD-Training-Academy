@@ -21,9 +21,21 @@ with sync_playwright() as p:
    }}
   }""".replace('ROLE',role).replace('KEY',Path('../.material').read_text().strip())
   t.route('https://cdn.jsdelivr.net/**',lambda r:r.fulfill(body=mock,content_type='application/javascript'))
-  t.goto(url+'#memberpanel',wait_until='domcontentloaded')
+  t.goto(url+'?video=entry#memberpanel',wait_until='domcontentloaded')
   card=t.locator('.memberProgress')
   card.get_by_text('0%',exact=True).wait_for()
+  t.wait_for_function("document.querySelector('.videoLibrary video')?.readyState>=2")
+  assert t.get_by_label('Video topic').locator('option').count()==41
+  v=t.locator('.videoLibrary video')
+  v.evaluate('v=>{v.muted=true;return v.play()}')
+  t.wait_for_function("document.querySelector('.videoLibrary video').currentTime>0")
+  t.get_by_label('Video topic').select_option('hose')
+  t.wait_for_function("document.querySelector('.videoLibrary video')?.readyState>=2")
+  t.get_by_text('Close ×',exact=True).click()
+  t.get_by_text('Watch videos',exact=True).click()
+  t.get_by_text('Close ×',exact=True).click()
+  t.get_by_text('Upload certificate',exact=True).first.click()
+  assert t.locator('.personalVault').evaluate('e=>e.open')
   assert not t.locator('.learn').evaluate('e=>e.open')
   card.get_by_text('View sections and results',exact=True).click()
   assert card.locator('button').count()==21

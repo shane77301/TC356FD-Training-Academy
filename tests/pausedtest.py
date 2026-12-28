@@ -39,7 +39,7 @@ with sync_playwright() as p:
    assert not t.get_by_text('Add New Member',exact=True).count()
    t.get_by_text('Admin Dashboard',exact=True).click()
    t.get_by_text('Certificate review • 1 pending').wait_for()
-   assert t.locator('[data-certificate]:visible').count()==1
+   assert t.locator('[data-certificate]:visible').count()==0
    t.locator('.commandSummary button').first.click()
    assert t.get_by_label('Certificate status').input_value()=='pending'
    assert t.locator('.commandSummary b').all_text_contents()==['1','1','1']

@@ -252,3 +252,6 @@ Verify the department sender with Brevo and activate transactional email. Store 
     select cron.schedule('tc356-makeup-mail','* * * * *','select academy_private.send_makeup_mail()');
 
 Only new notices created with both secrets present qualify. Active members need a confirmed account email. Two requests per minute, one recipient each. Only explicit rate limits retry automatically. Inspect academy_private.makeup_mail for failed or unknown requests and check provider logs before any manual follow-up. Accepted means provider acceptance only. Closing a notice before dispatch cancels pending email. Run tests/makeup_email.sql on an isolated test database with no sender credentials, in one transaction, never commit the synthetic queue.
+
+### Dashboard and video shortcut
+Signed-in adult members can open Watch videos directly from either dashboard. Use /?video=entry#memberpanel to open the captioned Forcible Entry review. The selector uses existing module keys, checks the available catalog and loads protected media on demand. Watching a clip grants no training credit. Use Teach a class for projection and attendance. Use Approve completed training for prior instruction.
