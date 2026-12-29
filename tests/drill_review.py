@@ -30,6 +30,7 @@ with sync_playwright() as pw:
             for(const d of box.querySelectorAll('details'))d.open=true
             const rows=data.sheets.filter(s=>l.skills.includes(s.Key))
             if(box.querySelectorAll('li').length!==rows.reduce((n,s)=>n+s.rubric.length,0)
+              || rows.some(s=>s.live)!==box.innerText.includes('TEEX or Livingston Fire Academy')
               || box.scrollWidth>box.clientWidth+1
               || !box.innerText.includes(drillCases[l.code][1])
               || rows.some(s=>s.Review.startsWith('Resolve'))&&!box.innerText.includes('Review only'))
