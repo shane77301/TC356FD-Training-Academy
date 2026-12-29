@@ -255,3 +255,6 @@ Only new notices created with both secrets present qualify. Active members need 
 
 ### Dashboard and video shortcut
 Signed-in adult members can open Watch videos directly from either dashboard. Use /?video=entry#memberpanel to open the captioned Forcible Entry review. The selector uses existing module keys, checks the available catalog and loads protected media on demand. Watching a clip grants no training credit. Use Teach a class for projection and attendance. Use Approve completed training for prior instruction.
+
+### Demonstrations by lesson
+Watch videos opens the lesson demonstration picker. Use /?demo=02A#memberpanel for Forcible Entry or replace 02A with another lesson code. The second mode retains the narrated reviews and their existing links. The picker shares the lesson mappings and instructor-published YouTube titles with the lesson player. IFSTA topic searches are separate from individual video links. Run tests/demo_library.py against local port 8766 using the operator test setup. Playback checks use a synthetic session and allow the test network's intercepting certificate. Production uses ordinary browser certificate validation.

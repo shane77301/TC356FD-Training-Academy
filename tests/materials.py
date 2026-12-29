@@ -60,7 +60,7 @@ with sync_playwright() as p:
    }''',sel)
   advance('textarea[placeholder^="Describe one observation"]')
   t.route('https://player.vimeo.com/**',lambda r:r.fulfill(body=Path('../source/media/entry.mp4').read_bytes(),content_type='video/mp4'))
-  t.locator('.stage summary').filter(has_text='Action Training Systems').click()
+  assert t.locator('.stage summary').filter(has_text='Action Training Systems').evaluate('e=>e.parentElement.open')
   t.locator('.stage button').filter(has_text='Watch • Forcible Entry').click()
   t.wait_for_function("document.querySelector('.stage video')?.readyState>=2")
   t.locator('.stage button').filter(has_text='Compare with the lesson').click()
