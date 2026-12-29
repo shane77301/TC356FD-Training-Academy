@@ -120,6 +120,7 @@ with sync_playwright() as p:
     root.locator('form textarea').fill('Synthetic class response')
     root.locator('input[type=checkbox]').check()
     root.get_by_text('Record lesson completion').click()
+    root.locator('.supervision[aria-label="After classroom instruction"]').wait_for()
    root.get_by_text('Continue to section quiz',exact=True).click()
    assert root.locator('legend').first.inner_text()=='1. Example prompt'
    assert root.locator('input[type=radio]').first.bounding_box()['width']<=24
@@ -132,6 +133,9 @@ with sync_playwright() as p:
     assert root.locator('input[type=radio]').first.is_checked()
    root.get_by_text('Submit quiz for grading').click()
    root.get_by_text('Retake section quiz').wait_for()
+   reminder=root.locator('.supervision[aria-label="After classroom instruction"]')
+   reminder.wait_for()
+   if section in ('15','17','20'):assert 'Livingston Fire Academy' in reminder.inner_text()
    if n==1:
     t.once('dialog',lambda d:d.dismiss())
     root.get_by_text('Retake section quiz').click()
