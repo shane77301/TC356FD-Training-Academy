@@ -265,3 +265,23 @@ Run tests/instruction_clarity.py on the two unlocked adult editions and tests/gu
 All 41 tracks decoded. Machine transcription compared with scripts, with recognition differences including acronyms, numbers and homophones. Original recordings retained. Shorter caption cues preserve the scripts. Review introductions explain terminology. Seven stray headings removed. Separate feedback for 42 instructor scenarios replaces combined response fragments. Tool, door, ladder, PPE, SCBA, rope and fire tetrahedron visuals revised. All 54 external sample links returned MP4 signatures. Only the Forcible Entry publisher sample had a dedicated playback test this pass, using the test environment certificate exception. Other external clips still need full content and accessibility review. IFSTA searches are not assigned demonstrations.
 
 For controlled instruction see Policy 005 linked from https://www.sffmatx.org/available-certifications. Confirm department adoption and topic approval, retained assessment evidence and external equivalency before claiming credit. Review https://www.sffmatx.org/cert-update-2027 at rollout. The announced transition and draft objective sets require reconciliation with the final applicable edition. Supplemental camera practice in 05B, 08A and 16A is not an official evaluation. Verify NIMS certificates for new certification issuance, HazMat pathway, skill references and the full content-to-question crosswalk. No individual competency or certification conclusion follows from this test.
+
+### Section drill review
+
+Use Explain and demonstrate in both lesson views. The private full-section
+roster shows the two lesson scopes. A projected score does not verify each
+participant or sign off a practical. The source comparison used the SFFMA
+2021 Suppression instructional packet and the standalone 1001 FF II packet.
+All 1,233 stored rubric texts matched their page after removing scoring
+columns, case, punctuation and spacing. This comparison verifies transcription,
+not completeness of underlying knowledge instruction or future editions.
+
+Suppression pp. 117, 119, 121 and FF II pp. 12, 14, 16 assign different
+identifiers to the same three live-fire topics. Keep all four affected
+references on hold until the coordinator determines which identifiers apply.
+Do not log the ignitable-liquid exercise twice. Recheck the current program
+before using these materials under NFPA 1010.
+
+Run tests/drill_review.py with the unlocked operator fixtures before packing.
+The 18 video stops use the publisher stream directly. Recheck frame times if
+the provider replaces any clip. No provider video or extracted still is bundled.
