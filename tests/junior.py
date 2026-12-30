@@ -25,7 +25,7 @@ with sync_playwright() as p:
    assert not t.locator('#lessons').count()
   else:
    t.locator('#list summary').first.wait_for()
-   assert t.locator('#procedures summary').count()==29
+   assert t.locator('#procedures summary').count()==34
    from hashlib import sha256
    with t.expect_download() as download:t.get_by_text("Download complete manual (PDF)").click()
    assert sha256(download.value.path().read_bytes()).hexdigest()=="78282daa122ec877afb9890e02b1bd31d4c1f6e9816633a1f2e0d7a70d462194"
@@ -42,9 +42,13 @@ with sync_playwright() as p:
     card.get_by_text('Correct. Knowledge check saved.').wait_for()
     if i<9:card.get_by_text('Continue to lesson',exact=False).click()
    t.get_by_text('10 of 10 knowledge checks passed').wait_for()
-   t.fill('#filter','133')
+   t.fill('#filter','SOP 133')
    t.locator('#procedures summary:visible').click()
+   t.locator('#procedures button:visible').filter(has_text='Next →').click()
+   t.locator('#procedures img:visible').first.wait_for()
    assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+   t.locator('#procedures button:visible').filter(has_text='Back to list').click()
+   assert t.locator('#procedures details[open]').count()==0
   assert not errors,errors
   print(width,path,'passed')
   t.close()
